@@ -504,6 +504,8 @@ body.dins header{display:none}
 .login .bio{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;min-height:56px;border-radius:999px;border:2px solid var(--nit);background:#fff;color:var(--nit);font-weight:900;font-size:17px;cursor:pointer}
 .login .bio svg{width:26px;height:26px}
 .login .bio.hidden{display:none}
+
+.tots{background:#FFF4E5;border-radius:12px;padding:10px 12px;margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -690,7 +692,7 @@ body.dins header{display:none}
       <p class="small" style="line-height:1.5">Són dades de persones menors d'edat. Recomanacions: mòbil amb bloqueig de pantalla, guardar només nom, cognoms, grup i any de naixement (cap dada de salut), no compartir les còpies en grups de WhatsApp amb famílies i esborrar les dades del dispositiu en acabar la temporada.</p>
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v5.7</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v5.8</p>
   </section>
 </main>
 
@@ -1168,7 +1170,7 @@ $('eAuto').onclick=function(){$('rImport').onclick();};
 $('eAdd').onclick=function(){if(!GV().length){alert('Primer cal crear un grup a Ajustos.');return;}fitxaEsp(null);};
 $('eImport').onclick=function(){
   if(!GV().length){alert('Primer cal crear un grup a Ajustos.');return;}
-  obreModal('<h2>Importar llista</h2><p class="small" style="line-height:1.5">Enganxeu la llista (des d\'Excel, Word o WhatsApp), <b>una persona per línia</b>. Formats acceptats:<br>· <i>Cognoms, Nom</i><br>· <i>Nom Cognoms</i><br>· Columnes d\'Excel: <i>Nom ⇥ Cognoms ⇥ Any</i></p>'+
+  obreModal('<h2>Importar llista</h2><p class="small" style="line-height:1.5">Enganxeu la llista (des de Notes, Excel, Word o WhatsApp), <b>una persona per línia</b>. N\'hi ha prou amb el nom i els cognoms. Formats acceptats:<br>· <i>Cognoms, Nom</i><br>· <i>Nom Cognoms</i><br>· Columnes d\'Excel: <i>Nom ⇥ Cognoms ⇥ Any</i></p>'+
     '<label class="f">Grup</label><select id="mGrup">'+optsGrups(U.eGrup!=='tots'?U.eGrup:primerV())+'</select>'+
     '<label class="f">Llista</label><textarea id="mTxt" placeholder="Garcia Puig, Martina&#10;Pol Serra Vidal&#10;…"></textarea>'+
     '<div class="btns"><button class="btn" id="mOk">Importar</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
@@ -1176,7 +1178,7 @@ $('eImport').onclick=function(){
   $('mOk').onclick=function(){
     var gid=$('mGrup').value;var n=0,dup=0;
     $('mTxt').value.split(/\r?\n/).forEach(function(l){
-      l=l.replace(/^\s*\d+[\.\)\-]\s*/,'').trim();if(!l)return;
+      l=netejaLinia(l);if(!l)return;
       var nom='',cog='',any='';
       if(l.indexOf('\t')>=0||l.indexOf(';')>=0){var p=l.split(/\t|;/).map(function(x){return x.trim();});nom=p[0]||'';cog=p[1]||'';if(/^\d{4}$/.test(p[2]||''))any=p[2];}
       else if(l.indexOf(',')>=0){var q=l.split(',');cog=q[0].trim();nom=q.slice(1).join(',').trim();}
@@ -2116,16 +2118,21 @@ function renderRegles(){
   Array.prototype.forEach.call($('rRegles').querySelectorAll('tr[data-id]'),function(r){r.onclick=function(){editaItem('grup',r.getAttribute('data-id'));};});
 }
 // ---------- IMPORTAR INSCRITS I ASSIGNAR GRUPS ----------
+// Treu pics, guions, números i caselles de Notes/WhatsApp al principi de la línia
+function netejaLinia(l){return String(l).replace(/^[\s\u2022\u25E6\u25AA\u25CF\u2023\u2043\u2219\u2610\u2611\u2612\u2713\u2714\u25A1\u25A0\-\*\u2013\u2014>]+/,'').replace(/^\s*\d+\s*[\.\)\-:]\s*/,'').trim();}
+function nomICognoms(l){var nom='',cog='';if(l.indexOf(',')>=0){var q=l.split(',');cog=q[0].trim();nom=q.slice(1).join(',').trim();}else{var w=l.split(/\s+/);nom=w[0];cog=w.slice(1).join(' ');}return [nom,cog];}
 function llegeixInscrits(txt){
   var out=[];
   txt.split(/\r?\n/).forEach(function(l){
-    if(!l.trim())return;
+    l=netejaLinia(l);if(!l)return;
     var p=l.split(/\t|;/).map(function(x){return x.trim();});
     if(p.length<2)p=l.split(/\s{2,}/).map(function(x){return x.trim();});
+    p=p.filter(function(x,i){return x||i<2;});
     var nom='',cog='',any='',serv='';
     if(p.length>=4){nom=p[0];cog=p[1];any=p[2];serv=p.slice(3).filter(Boolean).join(' ');}
     else if(p.length===3){if(p[0].indexOf(',')>=0){cog=p[0].split(',')[0].trim();nom=p[0].split(',').slice(1).join(',').trim();any=p[1];serv=p[2];}else{nom=p[0];cog=p[1];any=p[2];}}
-    else return;
+    else if(p.length===2){nom=p[0];cog=p[1];}
+    else{var nc=nomICognoms(p[0]);nom=nc[0];cog=nc[1];var ma=(nom+' '+cog).match(/\b(19|20)\d{2}\b/);if(ma){any=ma[0];nom=nom.replace(ma[0],'').trim();cog=cog.replace(ma[0],'').trim();}}
     if(/^(nom|name)$/i.test(nrm(nom))||/^any/i.test(nrm(any))&&!/\d/.test(any))return; // capçalera
     var m=String(any).match(/(19|20)\d{2}/);any=m?m[0]:'';
     if(!nom)return;
@@ -2134,20 +2141,21 @@ function llegeixInscrits(txt){
   return out;
 }
 $('rImport').onclick=function(){
-  obreModal('<h2>Importar inscrits</h2><p class="small" style="line-height:1.5">Copieu les columnes des d\'Excel i enganxeu-les aquí, <b>una persona per línia</b>, en aquest ordre:<br><b>Nom ⇥ Cognoms ⇥ Any de naixement ⇥ Servei</b><br>Exemple: <i>Martina ⇥ Garcia Puig ⇥ 2015 ⇥ Competició</i><br>Serveis: '+esc(serveisClub().join(', '))+'.</p>'+
+  obreModal('<h2>Importar inscrits</h2><p class="small" style="line-height:1.5">Copieu les columnes des d\'Excel i enganxeu-les aquí, <b>una persona per línia</b>, en aquest ordre:<br><b>Nom ⇥ Cognoms ⇥ Any de naixement ⇥ Servei</b><br>Exemple: <i>Martina ⇥ Garcia Puig ⇥ 2015 ⇥ Competició</i><br>Serveis: '+esc(serveisClub().join(', '))+'.<br><br><b>També des de Notes o WhatsApp:</b> només el nom i els cognoms, un per línia (<i>Martina Garcia Puig</i> o <i>Garcia Puig, Martina</i>). Al pas següent triareu el grup per a tots de cop. L\'any i el servei es poden afegir després a la fitxa.</p>'+
     '<textarea id="mTxt" style="min-height:180px" placeholder="Martina&#9;Garcia Puig&#9;2015&#9;Competició&#10;Pol&#9;Serra Vidal&#9;2019&#9;Lúdic"></textarea>'+
     '<div class="btns"><button class="btn" id="mOk">Revisar l\'assignació</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
   $('mCanc').onclick=tancaModal;
-  $('mOk').onclick=function(){var L=llegeixInscrits($('mTxt').value);if(!L.length){alert('No s\'ha trobat cap línia amb nom, cognoms, any i servei. Reviseu el format.');return;}previaInscrits(L);};
+  $('mOk').onclick=function(){var L=llegeixInscrits($('mTxt').value);if(!L.length){alert('No s\'ha trobat cap nom. Enganxeu una persona per línia.');return;}previaInscrits(L);};
 };
 function previaInscrits(L){
   L.forEach(function(r){var c=candidatsGrup(r.serv,r.any);r.cand=c;r.grupId=c.length===1?c[0].id:'';
     r.ex=S.esportistes.filter(function(e){return nrm(e.nom)===nrm(r.nom)&&nrm(e.cognoms)===nrm(r.cog)&&(!e.any||!r.any||String(e.any)===r.any);})[0]||null;
-    r.motiu=!r.serv?'Falta el servei':!r.any?'Falta l\'any de naixement':!c.length?'Cap grup amb aquest servei i any':c.length>1?'Hi ha '+c.length+' grups possibles':'';});
+    r.motiu=!r.serv&&!r.any?'Només nom i cognoms':!r.serv?'Falta el servei':!r.any?'Falta l\'any de naixement':!c.length?'Cap grup amb aquest servei i any':c.length>1?'Hi ha '+c.length+' grups possibles':'';});
   var ok=L.filter(function(r){return r.grupId;}),rev=L.filter(function(r){return !r.grupId;});
   var per={};ok.forEach(function(r){(per[r.grupId]=per[r.grupId]||[]).push(r);});
   var h='<h2>Revisar l\'assignació</h2><div class="stat"><div><b>'+L.length+'</b><span>inscrits</span></div><div><b>'+ok.length+'</b><span>assignats</span></div><div><b'+(rev.length?' style="color:#E37400"':'')+'>'+rev.length+'</b><span>per revisar</span></div></div>';
-  if(rev.length){h+='<h3 style="color:#E37400">Per revisar</h3><p class="small" style="margin-top:-4px">Trieu el grup de cadascun. Els que quedin sense grup no s\'importaran.</p>';
+  if(rev.length){h+='<h3 style="color:#E37400">Per revisar</h3><p class="small" style="margin-top:-4px">Trieu el grup de cadascun, o poseu-los tots al mateix grup. Els que quedin sense grup no s\'importaran.</p>'+
+      '<div class="tots"><label class="f" style="margin-top:0">Posar tots els pendents a</label><select id="pTots"><option value="">— Triar grup —</option>'+S.grups.map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.nom)+'</option>';}).join('')+'</select></div>';
     rev.forEach(function(r){var i=L.indexOf(r);var opts=(r.cand.length?r.cand:S.grups);
       h+='<div class="rev"><div><b>'+esc(r.nom+' '+r.cog)+'</b><br><small>'+esc((r.any||'sense any')+' · '+(r.serv||'sense servei'))+' · '+esc(r.motiu)+'</small></div><select data-i="'+i+'"><option value="">— Triar grup —</option>'+opts.map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.nom)+'</option>';}).join('')+(r.cand.length?'<option disabled>──────</option>'+S.grups.filter(function(g){return r.cand.indexOf(g)<0;}).map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.nom)+'</option>';}).join(''):'')+'</select></div>';});}
   h+='<h3>Assignats automàticament</h3>';
@@ -2157,6 +2165,7 @@ function previaInscrits(L){
   h+='<div class="btns"><button class="btn" id="mOk">Importar</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>';
   obreModal(h);
   $('mCanc').onclick=tancaModal;
+  if($('pTots'))$('pTots').onchange=function(){var v=this.value;Array.prototype.forEach.call($('modalBox').querySelectorAll('select[data-i]'),function(sl){if(!sl.value||sl.getAttribute('data-auto')){sl.value=v;if(v)sl.setAttribute('data-auto','1');}});};
   $('mOk').onclick=function(){
     Array.prototype.forEach.call($('modalBox').querySelectorAll('select[data-i]'),function(sl){L[+sl.getAttribute('data-i')].grupId=sl.value;});
     var n=0,mv=0,ig=0,sg=0;
