@@ -602,6 +602,29 @@ body.dins header{display:none}
   .ini-cos .strip .sd:nth-child(n+7){display:none}
   #v-llista,#v-resum,#v-esp,#v-cal{grid-template-columns:minmax(300px,340px) minmax(0,1fr);column-gap:18px}
 }
+
+/* ===== v6.1 · AVISOS DEL LINX ===== */
+.avisos{z-index:75}
+.avisos .wrap{max-width:460px}
+.avisos .lxfila{margin:6px 0 16px}
+.av-llista{display:flex;flex-direction:column;gap:10px}
+.av-it{display:flex;align-items:center;gap:12px;width:100%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--nit);font:inherit;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.av-it .ic{flex:0 0 42px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--c,#005FC6);color:#fff}
+.av-it .ic svg{width:22px;height:22px}
+.av-it .tx{flex:1;min-width:0}
+.av-it .tx b{display:block;font-size:15.5px;line-height:1.25}
+.av-it .tx small{display:block;font-size:13px;color:var(--gris);margin-top:2px;line-height:1.3}
+.av-it .ch{flex:none;font-weight:900;color:var(--blau);font-size:13px;white-space:nowrap}
+.av-it.info .ch{color:var(--gris)}
+.av-sec{color:rgba(255,255,255,.8);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin:14px 4px 2px}
+.av-ok{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;min-height:58px;border:0;border-radius:999px;background:var(--llima);color:var(--nit);font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.pbtns{display:flex;align-items:center;gap:10px}
+.pcamp{position:relative;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(14,26,43,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pcamp svg{width:24px;height:24px}
+.pcamp .nb,#side .nb{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#D0021B;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+#side .sd-it{position:relative}
+#side .nb{position:static;margin-left:auto;border:0}
+@media (min-width:1024px){.portada .pcamp{display:none}.avisos .wrap{max-width:560px}}
 </style>
 </head>
 <body>
@@ -789,7 +812,7 @@ body.dins header{display:none}
       <p class="small" style="line-height:1.5">Són dades de persones menors d'edat. Recomanacions: mòbil amb bloqueig de pantalla, guardar només nom, cognoms, grup i any de naixement (cap dada de salut), no compartir les còpies en grups de WhatsApp amb famílies i esborrar les dades del dispositiu en acabar la temporada.</p>
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.0</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.1</p>
   </section>
 </main>
 
@@ -822,6 +845,13 @@ body.dins header{display:none}
     <input type="file" id="pkFile" accept=".json,application/json" class="hidden">
     <div class="note" id="lgProva">Versió de prova</div>
   </div>
+</div></div>
+<div id="avisos" class="login avisos hidden"><div class="wrap">
+  <div class="tit">Avisos</div>
+  <div class="sub" id="avSub">ELIT Cerdanya</div>
+  <div class="lxfila" id="avFila"></div>
+  <div id="avOut"></div>
+  <button class="av-ok" id="avOk">Anar al panell principal <span>›››</span></button>
 </div></div>
 <div id="modal" class="modal hidden"><div class="box" id="modalBox"></div></div>
 <div id="toast" class="toast hidden"></div>
@@ -1834,7 +1864,7 @@ function renderIni(){
   var gs=GV(),g=grupV(U.grup),a=avui(),nom=(USR&&(USR.nomPila||USR.nom))||'';
   var MT='<svg class="mt" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 70 L55 34 L90 58 L150 12 L205 62 L245 40 L300 74 L350 30 L400 60 V110 H0Z" fill="rgba(255,255,255,.10)"/><path d="M150 12 L135 22 L150 19 L162 26Z M350 30 L338 40 L351 37 L361 43Z" fill="rgba(255,255,255,.55)"/><path d="M0 92 L70 62 L120 84 L190 50 L260 88 L320 66 L400 90 V110 H0Z" fill="#F1F4F9"/></svg>';
   var FL='<svg class="fl" style="right:22px;top:18px;width:54px;height:54px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg><svg class="fl" style="right:96px;top:64px;width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/></svg>';
-  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a))+'</div><button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></div><div class="hi">Hola, '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club</div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
+  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a))+'</div><span class="pbtns">'+(function(){var n=avisosCalcul().filter(function(x){return !x.info;}).length;return '<button class="pcamp" id="iAvis" aria-label="Avisos">'+svg('avis')+(n?'<span class="nb">'+n+'</span>':'')+'</button>';})()+'<button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></span></div><div class="hi">Hola, '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club</div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
   if(!g){h=h.replace('%%LX%%','<small>El Linx</small>Encara no tens cap grup assignat.');$('iOut').innerHTML=h+MT+'</div><div class="ini-cos"><div class="card"><div class="empty">Encara no teniu cap grup assignat. Parleu amb l\'administració del club.</div></div></div>';return;}
   if(gs.length>1&&gs.length<=6)h+='<div class="gchips">'+gs.map(function(x){var c=colGrup(x);return '<button class="gchip'+(x.id===g.id?' on':'')+'" data-g="'+esc(x.id)+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(x.nom)+'</button>';}).join('')+'</div>';
   else if(gs.length>6){h+='<select id="iGrup"></select>';}
@@ -1896,6 +1926,7 @@ function renderIni(){
   linxDiu($('iBub'),F[0]||CONS[0],'El Linx');
   $('iAv').onclick=function(){iF=(iF+1)%LL.length;linxEstat(this,'salt');linxDiu($('iBub'),LL[iF],'El Linx');};
   $('iPerf').onclick=function(){mostra('perfil');};
+  $('iAvis').onclick=function(){obreAvisos(false);};
   if($('iTots'))$('iTots').onclick=function(){mostra('cal');};
   if($('iCur'))$('iCur').onclick=function(){U.kMode='comp';U.kTab='curses';U.kGrup=g.id;mostra('comp');};
   if($('iGrup')){selGrups($('iGrup'),g.id);$('iGrup').onchange=function(){U.grup=this.value;desaUI();renderIni();};}
@@ -1908,12 +1939,73 @@ function renderIni(){
     else if(t==='esp'){U.eGrup=g.id;mostra('esp');}else if(t==='resum')mostra('resum');else if(t==='admin')mostra('mon');else if(t==='perfil')mostra('perfil');else if(t==='aj')mostra('aj');};});
 }
 $('bInici').onclick=function(){mostra('ini');};
+
+// ---------- AVISOS DEL LINX (v6.1) ----------
+// Es calculen amb les dades que ja hi ha (no es desa res de nou). Pendent = cal fer alguna cosa; info = recordatori.
+IC.avis='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+var DS_C=['dg','dl','dt','dc','dj','dv','ds'];
+function diaC(iso){var o=dObj(iso);return DS_C[o.getDay()]+' '+o.getDate()+'/'+(o.getMonth()+1);}
+function teSessio(gid,iso){return Object.keys(S.sessions).some(function(k){var x=S.sessions[k];return x.grupId===gid&&x.data===iso&&idsSessio(x).length;});}
+function avisosCalcul(){
+  var A=[],a=avui(),gs=GV();
+  if(!USR)return A;
+  gs.forEach(function(g){
+    var nE=espGrup(g.id,false).length;if(!nE)return;
+    var d=diaGrup(g.id,a),fixe=function(x){return x&&(x.t==='E'||x.t==='C');};
+    // 1. llista d'avui
+    if(fixe(d)&&!teSessio(g.id,a))A.push({c:'#D0021B',ic:'llista',t:'Llista d\'avui per passar · '+g.nom,s:(d.t==='C'?'Cursa':'Entrenament')+' · '+nE+' esportistes',b:'Passar llista',f:function(){obreDia(g.id,a);}});
+    // 2. llistes dels últims 7 dies sense passar
+    var falt=[];for(var i=7;i>=1;i--){var x=sumaDies(a,-i);if(x<temporada().inici)continue;if(fixe(diaGrup(g.id,x))&&!teSessio(g.id,x))falt.push(x);}
+    if(falt.length)A.push({c:'#E37400',ic:'llista',t:(falt.length===1?'1 llista':falt.length+' llistes')+' sense passar · '+g.nom,s:falt.map(diaC).join(', '),b:'Revisar',f:function(){obreDia(g.id,falt[falt.length-1]);}});
+    if(esComp(g.id)){
+      // 3. esquís per confirmar els propers 3 dies
+      var pen=[];for(var j=0;j<=3;j++){var y=sumaDies(a,j),pl=planDia(g.id,y);if(fixe(diaGrup(g.id,y))&&pl&&matPendent(pl.mat))pen.push(y);}
+      if(pen.length)A.push({c:'#E37400',ic:'esq',t:'Esquís per confirmar · '+g.nom,s:pen.map(diaC).join(', ')+' · SL/GS',b:'Confirmar',f:function(){U.grup=g.id;U.kMode='plan';U.kTab='plan';U.kGrup=g.id;mostra('comp');}});
+      // recordatoris: proteccions avui/demà i cursa d'aquí 3 dies o menys
+      [a,sumaDies(a,1)].forEach(function(z,k){var pl2=planDia(g.id,z);if(fixe(diaGrup(g.id,z))&&calProt(pl2))A.push({info:1,c:'#D0021B',ic:'esq',t:(k?'Demà':'Avui')+' cal portar proteccions · '+g.nom,s:(pl2.mat||'')+(pl2.pista?' · '+pl2.pista:''),b:'Veure',f:function(){U.grup=g.id;U.kMode='plan';U.kTab='plan';U.kGrup=g.id;mostra('comp');}});});
+      var cu=cursesGrup(g.id).filter(function(x){return x.iso>=a&&!x.anul;})[0];
+      if(cu){var nd=Math.round((dObj(cu.iso)-dObj(a))/864e5);if(nd<=3)A.push({info:1,c:'#0E1A2B',ic:'compt',t:(nd===0?'Avui':nd===1?'Demà':'D\'aquí '+nd+' dies')+' hi ha cursa · '+g.nom,s:cu.nom+' · '+diaC(cu.iso),b:'Veure',f:function(){U.grup=g.id;U.kMode='comp';U.kTab='curses';U.kGrup=g.id;mostra('comp');}});}
+    }
+  });
+  // 4. còpia de seguretat (les llistes dels monitors arriben a l'administració amb la còpia)
+  var nS=Object.keys(S.sessions).length;
+  if(nS){var ult=null;try{ult=localStorage.getItem(KEY+'-ultimacopia');}catch(e){}
+    var dd=ult?Math.floor((Date.now()-new Date(ult).getTime())/864e5):null;
+    if(dd===null||dd>=7)A.push({c:'#5B6B80',ic:'aj',t:dd===null?'Encara no heu desat cap còpia':'Fa '+dd+' dies de l\'última còpia',s:esAdmin()?'Deseu una còpia de seguretat de les dades.':'Deseu-la i envieu-la a l\'administració perquè tingui les vostres llistes.',b:'Desar',f:function(){mostra('aj');}});}
+  // 5. administració
+  if(esAdmin()){
+    var sm=S.grups.filter(function(g){return espGrup(g.id,false).length&&!S.usuaris.some(function(u){return u.rol!=='admin'&&u.actiu!==false&&(u.grups||[]).indexOf(g.id)>=0;});});
+    if(sm.length)A.push({c:'#0E1A2B',ic:'admin',t:(sm.length===1?'1 grup':sm.length+' grups')+' amb esportistes i sense monitor',s:sm.map(function(g){return g.nom;}).join(', '),b:'Assignar',f:function(){mostra('mon');}});
+    var sg=S.esportistes.filter(function(e){return !e.baixa&&!grup(e.grupId);}).length;
+    if(sg)A.push({c:'#0B6FA4',ic:'esp',t:sg+(sg===1?' esportista':' esportistes')+' sense grup',s:'Cal posar-los en un grup.',b:'Revisar',f:function(){U.eGrup='tots';mostra('esp');}});
+  }
+  return A;
+}
+function obreAvisos(inici){
+  var A=avisosCalcul(),P=A.filter(function(x){return !x.info;}),R=A.filter(function(x){return x.info;});
+  var nom=(USR&&(USR.nomPila||USR.nom))||'';
+  var fila=function(x,i){return '<button class="av-it'+(x.info?' info':'')+'" data-i="'+i+'" style="--c:'+x.c+'"><span class="ic">'+svg(x.ic)+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><span class="ch">'+esc(x.b)+' ›</span></button>';};
+  var h='';
+  if(P.length)h+='<div class="av-sec">Pendent</div><div class="av-llista">'+P.map(function(x){return fila(x,A.indexOf(x));}).join('')+'</div>';
+  if(R.length)h+='<div class="av-sec">Recordatoris</div><div class="av-llista">'+R.map(function(x){return fila(x,A.indexOf(x));}).join('')+'</div>';
+  $('avOut').innerHTML=h;
+  $('avSub').textContent=dataLlarga(avui());
+  var frase=P.length?(inici?'Hola, '+nom+'! ':'')+(P.length===1?'Tens una cosa pendent.':'Tens '+P.length+' coses pendents.')+(R.length?' I et recordo '+(R.length===1?'una cosa':R.length+' coses')+'.':''):R.length?'Tot al dia! Només et recordo '+(R.length===1?'una cosa':'unes coses')+'.':'Tot al dia! No tens res pendent.';
+  if(!$('avAv'))$('avFila').innerHTML=avatarHTML('avAv',104)+'<div class="lxbub" id="avBub"></div>';
+  $('avisos').classList.remove('hidden');$('avisos').scrollTop=0;
+  linxDiu($('avBub'),frase,'El Linx');
+  $('avAv').onclick=function(){linxEstat(this,'salt');linxDiu($('avBub'),frase,'El Linx');};
+  Array.prototype.forEach.call($('avOut').querySelectorAll('.av-it'),function(b){b.onclick=function(){tancaAvisos();A[+b.getAttribute('data-i')].f();};});
+}
+function tancaAvisos(){$('avisos').classList.add('hidden');var f=window._avDespres;window._avDespres=null;if(f)setTimeout(f,400);}
+$('avOk').onclick=function(){tancaAvisos();if(U.vista!=='ini')mostra('ini');else renderIni();};
 // ---------- MENÚ LATERAL PER A ORDINADOR (v6.0) ----------
 // Només es veu en pantalles grans (CSS). Fa les mateixes accions que les rajoles de l'Inici.
 IC.ini='<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>';
 function sideVes(t){
   var g=grupV(U.grup)||grupV(primerV()),a=avui();
   if(t==='ini')mostra('ini');
+  else if(t==='avis')obreAvisos(false);
   else if(t==='llista'){if(g)obreDia(g.id,a);else mostra('llista');}
   else if(t==='esq'){U.kMode='plan';U.kTab='plan';if(g)U.kGrup=g.id;mostra('comp');}
   else if(t==='compt'){U.kMode='comp';if(U.kTab!=='res')U.kTab='curses';if(g)U.kGrup=g.id;mostra('comp');}
@@ -1927,14 +2019,15 @@ function pintaSide(){
   if(!USR){sd.innerHTML='';return;}
   var g=grupV(U.grup),v=U.vista;
   var act=v==='ini'?'ini':(v==='llista'||v==='resum')?'llista':v==='comp'?(U.kMode==='plan'?'esq':'compt'):v==='mon'?'admin':v;
-  var I=[['ini','Inici'],['llista','Llista i assistència']];
+  var I=[['ini','Inici'],['avis','Avisos'],['llista','Llista i assistència']];
   if(g&&esComp(g.id)){I.push(['esq','Planificació d\'entrenaments']);I.push(['compt','Competició']);}
   I.push(['esp','Esportistes']);
   if(esAdmin())I.push(['admin','Administració']);
   I.push(['aj','Còpies de seguretat']);
+  var nAv=avisosCalcul().filter(function(x){return !x.info;}).length;
   var logo=document.querySelector('header img');
   sd.innerHTML='<div class="sd-logo">'+(logo?logo.outerHTML:'')+'<div><b>Portal d\'entrenadors</b><small>Temporada '+esc(temporada().nom)+'</small></div></div>'+
-    '<div class="sd-t">Menú</div>'+I.map(function(x){return '<button class="sd-it'+(x[0]===act?' on':'')+'" data-s="'+x[0]+'">'+svg(x[0])+'<span>'+esc(x[1])+'</span></button>';}).join('')+
+    '<div class="sd-t">Menú</div>'+I.map(function(x){return '<button class="sd-it'+(x[0]===act?' on':'')+'" data-s="'+x[0]+'">'+svg(x[0])+'<span>'+esc(x[1])+'</span>'+(x[0]==='avis'&&nAv?'<span class="nb">'+nAv+'</span>':'')+'</button>';}).join('')+
     '<div class="sd-peu"><button class="sd-usr'+(v==='perfil'?' on':'')+'" data-s="perfil"><span class="hfoto">'+fotoHTML(USR)+'</span><span><b>'+esc(USR.nomPropi||USR.nom)+'</b><small>'+'El meu perfil</small></span></button>'+
     '<button class="sd-it sd-sortir" data-s="sortir">'+svg('sortir')+'<span>Canviar d\'usuari</span></button></div>';
   Array.prototype.forEach.call(sd.querySelectorAll('[data-s]'),function(b){b.onclick=function(){var t=b.getAttribute('data-s');if(t==='sortir')surt();else sideVes(t);};});
@@ -2479,6 +2572,7 @@ function pintaUsuari(){
   if(USR){$('hNom').textContent=USR.nom;$('hRol').textContent=esAdmin()?'Administració':'Monitor';$('hFoto').innerHTML=fotoHTML(USR);}
 }
 function surt(){
+  if($('avisos'))$('avisos').classList.add('hidden');window._avDespres=null;
   document.body.classList.remove('dins');if($('side'))$('side').innerHTML='';
   if($('lgAv'))lgReset();
   USR=null;try{localStorage.removeItem(KEY+'-usuari');}catch(e){}
@@ -2496,7 +2590,8 @@ function entra(u){
   U.rDes=temporada().inici;U.calEdit=false;
   U.grup=grupV(U.grup)?U.grup:primerV();U.cGrup=U.grup;U.rGrup=U.grup;U.eGrup=U.grup||'tots';
   tipusSegonsCalendari();mostra('ini');
-  setTimeout(function(){oferBio(u);},700);
+  if(avisosCalcul().length){window._avDespres=function(){oferBio(u);};obreAvisos(true);}
+  else setTimeout(function(){oferBio(u);},700);
 }
 $('lgLogo').innerHTML=document.querySelector('header img').outerHTML;
 $('lgFila').innerHTML=avatarHTML('lgAv',132)+'<div class="lxbub" id="lgBub"></div>';
