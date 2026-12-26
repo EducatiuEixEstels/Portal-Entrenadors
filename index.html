@@ -607,6 +607,8 @@ body.dins header{display:none}
 .avisos .wrap{max-width:460px}
 .avisos .lxfila{margin:6px 0 16px}
 .av-llista{display:flex;flex-direction:column;gap:10px}
+.pof .btn{text-decoration:none;display:inline-flex;align-items:center}
+#v-mon>.pof{column-span:all;display:block}
 .av-it{display:flex;align-items:center;gap:12px;width:100%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--nit);font:inherit;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .av-it .ic{flex:0 0 42px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--c,#005FC6);color:#fff}
 .av-it .ic svg{width:22px;height:22px}
@@ -741,6 +743,12 @@ body.dins header{display:none}
 
   <!-- MONITORS (només administració) -->
   <section id="v-mon" class="hidden">
+    <div class="card pof">
+      <h2>Playoff</h2>
+      <p class="small">Inscripcions, pagaments i fitxes del club.</p>
+      <div class="btns"><a class="btn" id="pofObre" href="https://ceelitcerdanya.playoffinformatica.com/" target="_blank" rel="noopener">Obrir Playoff ↗</a><button class="btn sec" id="pofEdit">Canviar l'adreça</button></div>
+      <p class="small" id="pofUrl"></p>
+    </div>
     <div class="card">
       <h2>Temporada</h2>
       <div id="tInfo"></div>
@@ -809,7 +817,7 @@ body.dins header{display:none}
       <p class="small" style="line-height:1.5">Són dades de persones menors d'edat. Recomanacions: mòbil amb bloqueig de pantalla, guardar només nom, cognoms, grup i any de naixement (cap dada de salut), no compartir les còpies en grups de WhatsApp amb famílies i esborrar les dades del dispositiu en acabar la temporada.</p>
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.2</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.3</p>
   </section>
 </main>
 
@@ -2325,7 +2333,12 @@ $('tNova').onclick=function(){
     S.temporada={nom:n,inici:i,fi:f};desa();tancaModal();U.rDes=i;U.rFins=avui();pintaUsuari();renderMon();toast('Temporada '+n+' començada');};
 };
 
+var POF_DEF='https://ceelitcerdanya.playoffinformatica.com/';
+function pintaPof(){var u=S.playoffUrl||POF_DEF;$('pofObre').href=u;$('pofUrl').textContent=u.replace(/^https?:\/\//,'');}
+$('pofEdit').onclick=function(){obreModal('<h2>Adreça de Playoff</h2><p class="small">Enganxeu l\'adreça amb què entreu a Playoff (la de l\'administració del club).</p><input type="url" id="pofIn" style="width:100%" value="'+esc(S.playoffUrl||POF_DEF)+'"><div class="btns"><button class="btn" id="mOk">Desar</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
+  $('mCanc').onclick=tancaModal;$('mOk').onclick=function(){var v=$('pofIn').value.trim();if(v&&!/^https:\/\//i.test(v)){toast('L\'adreça ha de començar per https://');return;}S.playoffUrl=v&&v!==POF_DEF?v:'';desa();tancaModal();pintaPof();toast('Adreça desada');};};
 function renderMon(){
+  pintaPof();
   renderAjustos();renderTemporada();renderRegles();
   var mons=S.usuaris.filter(function(u){return u.rol==='monitor';});
   var h='';
