@@ -902,7 +902,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.6</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.7</p>
   </section>
 </main>
 
@@ -2000,7 +2000,7 @@ function renderIni(){
   if(esComp(g.id)){T.push(['esq','Planificació d\'entrenaments','Esquís i tipus de sessió de cada dia','#F8FDD6','#6E7A00']);T.push(['compt','Competició','Curses i resultats','#E8EAEE','#0E1A2B']);}
   T.push(['esp','Esportistes','Fitxes del grup','#EAF6FC','#0B6FA4']);
   if(esAdmin())T.push(['admin','Administració','Temporada, monitors i curses','#F8FDD6','#0E1A2B']);
-  T.push(['form','Formularis','Assistència prevista de les famílies','#FDF1E0','#C26A00']);
+  if(esLudic(g.id))T.push(['form','Formularis','Assistència prevista de les famílies','#FDF1E0','#C26A00']);
   T.push(['aj','Còpies de seguretat','Desar o recuperar dades','#E8EAEE','#5B6B80']);
   var nSes=ses.filter(function(x){return idsSessio(x).length;}).length,pct=tt?Math.round(tp*100/tt):0;
   h=h.replace('%%DKST%%','<div class="dk-st"><h4>Assistència · '+esc(g.nom)+'</h4><div class="gr"><div><b>'+(tt?pct+'%':'–')+'</b><small>assistència</small></div><div><b>'+nSes+'</b><small>llistes passades</small></div><div><b>'+nEsp+'</b><small>esportistes</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div><p>'+(tt?'Presències: '+tp+' de '+tt+'.':'Encara no s\'ha passat cap llista.')+'</p></div>');
@@ -2038,14 +2038,20 @@ $('bInici').onclick=function(){mostra('ini');};
 // Les famílies indiquen quins dies vindrà cada esportista (sobretot grups flexibles). Dades: S.formularis[gid]={dies,act}
 // i S.previstos[gid][iso]={ids,act}. Viatgen als paquets i es combinen.
 IC.form='<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5 3-3M8.5 16h7"/>';
+function esLudic(gid){var g=grup(gid);return !!(g&&(g.sec==='Lúdic'||/flexib/i.test(g.nom)));}
+function grupsForm(){return GV().filter(function(g){return esLudic(g.id);});}
 function previstosDia(gid,iso){var p=S.previstos&&S.previstos[gid]&&S.previstos[gid][iso];return p&&p.ids&&p.ids.length?p.ids:null;}
 function diesFuturs(gid){var a=avui();return diesOrdenats(gid).filter(function(x){var d=diaGrup(gid,x);return x>=a&&d&&!d.anul;});}
 function formDe(gid){if(!S.formularis)S.formularis={};if(!S.formularis[gid]){var a=avui(),lim=sumaDies(a,30);S.formularis[gid]={dies:diesFuturs(gid).filter(function(x){return x<=lim;}),act:''};}return S.formularis[gid];}
 function renderForm(){
-  if(!grupV(U.grup))U.grup=primerV();
+  var GF=grupsForm();
+  if(!esLudic(U.grup)&&GF.length)U.grup=GF[0].id;
   selGrups($('fGrup'),U.grup);
-  var gid=U.grup,g=grupV(gid);
-  if(!g){$('fDies').innerHTML='<div class="empty">No teniu cap grup.</div>';$('fResp').innerHTML='';$('fResum').innerHTML='';return;}
+  Array.prototype.forEach.call($('fGrup').querySelectorAll('option'),function(o){if(!esLudic(o.value))o.remove();});
+  Array.prototype.forEach.call($('fGrup').querySelectorAll('optgroup'),function(o){if(!o.children.length)o.remove();});
+  $('fGrup').value=U.grup;
+  var gid=U.grup,g=esLudic(gid)?grupV(gid):null;
+  if(!g){$('fDies').innerHTML='<div class="empty">Els formularis són només per als grups de lúdic i flexibles.</div>';$('fResp').innerHTML='';$('fResum').innerHTML='';return;}
   var F=formDe(gid),fut=diesFuturs(gid);
   // dies per mes
   var h='',mes=-1;
@@ -2204,7 +2210,7 @@ function pintaSide(){
   var I=[['ini','Inici'],['avis','Avisos'],['llista','Llista i assistència','Llista']];
   if(g&&esComp(g.id)){I.push(['esq','Planificació d\'entrenaments','Planificació']);I.push(['compt','Competició']);}
   I.push(['esp','Esportistes']);
-  I.push(['form','Formularis']);
+  if(g&&esLudic(g.id))I.push(['form','Formularis']);
   if(esAdmin())I.push(['admin','Administració']);
   I.push(['aj','Còpies de seguretat','Còpies']);
   var nAv=avisosCalcul().filter(function(x){return !x.info;}).length;
