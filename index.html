@@ -512,27 +512,28 @@ body.dins header{display:none}
 .dk-l,.dk-r,.dkc{display:contents}
 @media (min-width:1024px){
   /* v6.2: barra superior de vidre (liquid glass), sense menú lateral */
-  body.dins #side{display:flex;align-items:center;gap:14px;position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1220px,calc(100% - 40px));height:72px;z-index:40;padding:0 12px 0 18px;border-radius:28px;color:var(--nit);
-    background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.30) 100%);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
-    border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25),0 12px 34px rgba(14,26,43,.18)}
+  /* v6.5: barra superior de vidre fosc (es veu bé el logo) */
+  body.dins #side{display:flex;align-items:center;gap:14px;position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1220px,calc(100% - 40px));height:72px;z-index:40;padding:0 12px 0 18px;border-radius:28px;color:#fff;
+    background:linear-gradient(180deg,rgba(18,40,72,.80) 0%,rgba(10,22,40,.86) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+    border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 36px rgba(14,26,43,.30)}
   #side .sd-logo{display:flex;align-items:center;gap:10px;flex:none}
   #side .sd-logo img{height:38px;width:auto}
-  #side .sd-logo b{display:block;white-space:nowrap;font-size:14.5px;font-weight:900;letter-spacing:-.2px}
-  #side .sd-logo small{display:block;white-space:nowrap;font-size:10.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--blau)}
+  #side .sd-logo b{display:block;white-space:nowrap;font-size:14.5px;font-weight:900;letter-spacing:-.2px;color:#fff}
+  #side .sd-logo small{display:block;white-space:nowrap;font-size:10.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--llima)}
   #side .sd-nav{flex:1;display:flex;justify-content:center;gap:6px;min-width:0}
-  #side .sd-it{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:78px;height:58px;padding:0 10px;border:1px solid transparent;border-radius:20px;background:transparent;color:var(--nit);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+  #side .sd-it{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:78px;height:58px;padding:0 10px;border:1px solid transparent;border-radius:20px;background:transparent;color:rgba(255,255,255,.82);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .15s}
   #side .sd-it svg{width:22px;height:22px}
-  #side .sd-it:hover{background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.7)}
-  #side .sd-it.on{background:linear-gradient(180deg,rgba(14,26,43,.92),rgba(18,48,90,.88));color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(14,26,43,.25)}
-  #side .sd-it.on svg{color:var(--llima)}
+  #side .sd-it:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.14);color:#fff}
+  #side .sd-it.on{background:linear-gradient(180deg,#E6FF2E,#CFE600);color:var(--nit);border-color:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(160,190,0,.30)}
+  #side .sd-it.on svg{color:var(--nit)}
   #side .sd-peu{display:flex;align-items:center;gap:8px;flex:none}
-  #side .sd-rd{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.45);color:var(--nit);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+  #side .sd-rd{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
   #side .sd-rd svg{width:22px;height:22px}
-  #side .sd-rd:hover{background:rgba(255,255,255,.7)}
-  #side .sd-rd.on{background:var(--nit);color:var(--llima)}
-  #side .sd-rd .nb{position:absolute;top:-4px;right:-4px;border:2px solid #fff}
-  #side .sd-usr{width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid var(--llima);padding:0;cursor:pointer;background:var(--nit);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(14,26,43,.2)}
-  #side .sd-usr.on{outline:3px solid rgba(14,26,43,.85);outline-offset:2px}
+  #side .sd-rd:hover{background:rgba(255,255,255,.2)}
+  #side .sd-rd.on{background:var(--llima);color:var(--nit)}
+  #side .sd-rd .nb{position:absolute;top:-4px;right:-4px;border:2px solid #12284A}
+  #side .sd-usr{width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid var(--llima);padding:0;cursor:pointer;background:var(--blau);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  #side .sd-usr.on{outline:3px solid rgba(221,244,0,.55);outline-offset:2px}
   #side .sd-usr img{width:100%;height:100%;object-fit:cover}
   #side .sd-usr i{font-style:normal;font-weight:900;font-size:15px;color:#fff}
   body.dins main{max-width:1260px;margin:0 auto;padding:104px 20px 40px}
@@ -857,7 +858,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.4</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.5</p>
   </section>
 </main>
 
