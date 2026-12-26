@@ -506,6 +506,102 @@ body.dins header{display:none}
 .login .bio.hidden{display:none}
 
 .tots{background:#FFF4E5;border-radius:12px;padding:10px 12px;margin:6px 0 10px}
+
+/* ===== v6.0 · DISSENY PER A ORDINADOR (només pantalles de 1024 px o més; el mòbil no canvia) ===== */
+#side,.dk-st{display:none}
+.dk-l,.dk-r{display:contents}
+@media (min-width:1024px){
+  body.dins #side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:264px;z-index:40;padding:22px 16px 18px;color:#fff;background:linear-gradient(180deg,rgba(14,26,43,.96) 0%,rgba(18,48,90,.95) 100%);box-shadow:8px 0 30px rgba(14,26,43,.18);overflow-y:auto}
+  #side .sd-logo{display:flex;align-items:center;gap:12px;padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:14px}
+  #side .sd-logo img{height:40px;width:auto;flex:none}
+  #side .sd-logo b{display:block;white-space:nowrap;font-size:15px;font-weight:900;letter-spacing:-.2px}
+  #side .sd-logo small{display:block;white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--llima);margin-top:2px}
+  #side .sd-t{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.5);padding:10px 12px 6px}
+  #side .sd-it{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:rgba(255,255,255,.86);font:inherit;font-size:15px;font-weight:700;text-align:left;padding:11px 12px;border-radius:14px;cursor:pointer;margin-bottom:2px}
+  #side .sd-it svg{width:21px;height:21px;flex:0 0 21px;opacity:.9}
+  #side .sd-it:hover{background:rgba(255,255,255,.09);color:#fff}
+  #side .sd-it.on{background:var(--llima);color:var(--nit)}
+  #side .sd-it.on svg{opacity:1}
+  #side .sd-peu{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+  #side .sd-usr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;text-align:left;padding:10px 12px;border-radius:16px;cursor:pointer}
+  #side .sd-usr:hover,#side .sd-usr.on{background:rgba(255,255,255,.16)}
+  #side .sd-usr .hfoto{order:0;width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;border:2px solid var(--llima);display:flex;align-items:center;justify-content:center;background:var(--blau)}
+  #side .sd-usr .hfoto img{width:100%;height:100%;object-fit:cover}
+  #side .sd-usr .hfoto i{font-style:normal;font-weight:900;font-size:15px;color:#fff}
+  #side .sd-usr b{display:block;font-size:14.5px;line-height:1.2}
+  #side .sd-usr small{display:block;white-space:nowrap;font-size:12px;color:rgba(255,255,255,.6)}
+  #side .sd-sortir{margin-top:8px;font-size:14px;color:rgba(255,255,255,.7)}
+  body.dins main{max-width:none;margin:0 0 0 264px;padding:24px 36px 40px}
+  body.dins main>section{max-width:1180px;margin:0 auto}
+  body.dins .barra{margin:-24px -36px 20px;padding:18px 36px}
+  body.dins .barra #bInici{display:none}
+  body.dins .barra b{font-size:26px;font-weight:900;letter-spacing:-.4px}
+  body.dins .barra{max-width:none}
+  /* Inici com a tauler */
+  .portada{margin:0;border-radius:30px;padding:30px 36px 104px;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);column-gap:36px;grid-auto-flow:row dense;align-items:start}
+  .portada>*{grid-column:1}
+  .portada>.ptop{grid-column:1/-1}
+  .portada .pperf{display:none}
+  .portada>.lxfila{grid-column:2;grid-row:2/span 4;align-self:center}
+  .portada .hi{font-size:44px}
+  .portada .tp{max-width:620px}
+  .portada .gchips{max-width:660px}
+  .portada #iGrup{max-width:360px}
+  .ini-cos{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);column-gap:22px;align-items:start;padding:0 14px}
+  .ini-cos>*{grid-column:1/-1}
+  .ini-cos>.dk-l{display:block;grid-column:1}
+  .ini-cos>.dk-r{display:flex;flex-direction:column;gap:14px;grid-column:2}
+  .dk-r .compte{margin-bottom:0}
+  .dk-st{display:block;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:18px 20px;box-shadow:0 8px 22px rgba(30,60,100,.10);color:var(--nit)}
+  .dk-st h4{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--gris)}
+  .dk-st .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .dk-st .gr div{background:rgba(241,244,249,.9);border-radius:16px;padding:12px 8px;text-align:center}
+  .dk-st .gr b{display:block;font-size:26px;font-weight:900;color:var(--blau);line-height:1.1}
+  .dk-st .gr small{display:block;font-size:12px;color:var(--gris);margin-top:2px}
+  .dk-st .bar{height:8px;border-radius:99px;background:#E1E7EF;overflow:hidden;margin-top:14px}
+  .dk-st .bar i{display:block;height:100%;background:linear-gradient(90deg,#1E8E3E,#34C759);border-radius:99px}
+  .dk-st p{margin:8px 0 0;font-size:13px;color:var(--gris)}
+  .ini-cos .strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:visible}
+  .ini-cos .sd{flex:none}
+  .ini-cos .sd:hover,.ini-cos .tile:hover{transform:translateY(-2px)}
+  /* el menú de rajoles ja és al menú lateral: no es repeteix */
+  .ini-cos>.tiles,.ini-cos>.sec-t:has(+.tiles){display:none}
+  /* Seccions a dues columnes */
+  #v-llista,#v-resum,#v-esp,#v-cal{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);column-gap:22px;align-items:start}
+  #v-llista.hidden,#v-resum.hidden,#v-esp.hidden,#v-cal.hidden{display:none}
+  #v-llista>.llseg,#v-resum>.llseg{grid-column:1/-1;max-width:520px}
+  #v-llista>:nth-child(2),#v-resum>:nth-child(2),#v-esp>:nth-child(1){grid-column:1;grid-row:2;position:sticky;top:96px}
+  #v-esp>:nth-child(1){grid-row:1}
+  #v-llista>:nth-child(3){grid-column:2;grid-row:2}
+  #v-esp>:nth-child(2){grid-column:2;grid-row:1}
+  #v-resum>:nth-child(3){grid-column:2;grid-row:2/span 2}
+  #v-resum>:nth-child(4){grid-column:1;grid-row:3}
+  #v-cal>:nth-child(1){grid-column:1;grid-row:1}
+  #v-cal>:nth-child(2){grid-column:1;grid-row:2}
+  #v-cal>:nth-child(3){grid-column:2;grid-row:1/span 3}
+  #v-mon,#v-aj{columns:2;column-gap:22px}
+  #v-mon.hidden,#v-aj.hidden{display:none}
+  #v-mon>.card,#v-aj>.card{break-inside:avoid;display:inline-block;width:100%}
+  #v-aj>p{column-span:all}
+  #v-perfil{max-width:760px!important}
+  .modal .box{max-width:560px}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  body.dins #side{width:232px;padding:20px 12px 16px}
+  body.dins main{margin-left:232px;padding:20px 24px 36px}
+  body.dins .barra{margin:-20px -24px 18px;padding:16px 24px}
+  #side .sd-logo{gap:8px;padding:0 4px 16px}
+  #side .sd-logo img{height:30px}
+  #side .sd-logo b{font-size:13.5px}
+  #side .sd-logo small{font-size:10px;letter-spacing:1px}
+  .portada{grid-template-columns:minmax(0,1fr) 280px;column-gap:24px;padding:26px 28px 100px}
+  .portada .hi{font-size:34px}
+  .portada .lxbub{font-size:14px}
+  .ini-cos{grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);column-gap:18px;padding:0 10px}
+  .ini-cos .strip{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .ini-cos .strip .sd:nth-child(n+7){display:none}
+  #v-llista,#v-resum,#v-esp,#v-cal{grid-template-columns:minmax(300px,340px) minmax(0,1fr);column-gap:18px}
+}
 </style>
 </head>
 <body>
@@ -515,6 +611,7 @@ body.dins header{display:none}
   <div class="usr hidden" id="hUsr" role="button" aria-label="El meu perfil"><span class="hfoto" id="hFoto"></span><span class="htx"><b id="hNom"></b><span id="hRol"></span></span><span class="hidden"><button id="hAj">Ajustos</button><button id="hSortir">Sortir</button></span></div>
 </header>
 
+<aside id="side" aria-label="Menú"></aside>
 <main>
   <div id="barra" class="barra hidden"><button id="bInici" aria-label="Tornar a l'inici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Inici</button><b id="bTitol"></b></div>
   <!-- INICI -->
@@ -692,7 +789,7 @@ body.dins header{display:none}
       <p class="small" style="line-height:1.5">Són dades de persones menors d'edat. Recomanacions: mòbil amb bloqueig de pantalla, guardar només nom, cognoms, grup i any de naixement (cap dada de salut), no compartir les còpies en grups de WhatsApp amb famílies i esborrar les dades del dispositiu en acabar la temporada.</p>
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v5.8</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.0</p>
   </section>
 </main>
 
@@ -906,6 +1003,7 @@ function mostra(v){
   document.body.classList.add('dins');$('barra').classList.toggle('hidden',v==='ini');$('bTitol').textContent=TIT[v]||'';
   window.scrollTo(0,0);
   render();
+  pintaSide();
 }
 function render(){
   if(U.vista==='ini')renderIni();
@@ -1748,6 +1846,7 @@ function renderIni(){
   if(prog.length)h+='<div class="tp"><div class="r"><span>Temporada '+esc(temporada().nom)+' · '+esc(g.nom)+'</span><span><b>'+fets+'</b> de '+prog.length+' dies</span></div><div class="bar"><i style="width:'+Math.round(fets*100/prog.length)+'%"></i></div></div>';
   h+='</div><div class="ini-cos">';
   var DN='<div class="dn"><span>'+MESOS_LL[dObj(a).getMonth()].slice(0,3)+'</span><b>'+dObj(a).getDate()+'</b></div>';
+  h+='<div class="dk-l">';
   if(d){
     h+='<div class="hero '+d.t+'">'+DN+'<div class="et">Avui</div><div class="ti">'+esc(d.t==='C'?(d.n||'Cursa'):NOM_DIA[d.t])+'</div>'+(d.t==='C'&&d.i?'<div class="su">'+esc(d.i)+'</div>':'');
     var nE=espGrup(g.id,false).length,pS=s?idsSessio(s).filter(function(id){return esPresent(s,id);}).length:0;
@@ -1764,8 +1863,10 @@ function renderIni(){
       (nx?'<div class="su" style="color:var(--gris)">Pròxim dia: <b style="color:var(--nit)">'+esc(dataLlarga(nx))+'</b> · '+esc(dn.t==='C'?'Cursa: '+(dn.n||''):NOM_DIA[dn.t])+'</div>':'<div class="su" style="color:var(--gris)">No hi ha més dies previstos.</div>')+
       '<button class="gran fosc" id="iCal"><span class="gi">'+svg('cal')+'</span>Veure el calendari<span class="ch">›››</span></button></div>';
   }
+  h+='</div><div class="dk-r">';
   var pcur=esComp(g.id)?cursesGrup(g.id).filter(function(x){return x.iso>a&&!x.anul;})[0]:null;
   if(pcur){var nd=Math.round((dObj(pcur.iso)-dObj(a))/864e5);h+='<button class="compte" id="iCur"><span class="ic">'+svg('cursa')+'</span><span class="tx"><small>Pròxima cursa · '+esc(dataCurta(pcur.iso).slice(0,5))+'</small><b>'+esc(pcur.nom)+'</b></span><span class="nn"><b>'+nd+'</b><span>'+(nd===1?'dia':'dies')+'</span></span></button>';}
+  h+='%%DKST%%</div>';
   // propers dies
   if(prox.length){h+='<div class="sec-t st-fila"><span>Propers dies</span><button id="iTots">Tota la temporada ›</button></div><div class="strip">'+prox.slice(0,8).map(function(x){var dd=diaGrup(g.id,x),o=dObj(x),pp=esComp(g.id)?planDia(g.id,x):null,cm=pp&&pp.mat?colorMat(pp.mat):null;
     return '<div class="sd '+dd.t+'" data-d="'+x+'"><div class="w">'+['Dg','Dl','Dt','Dc','Dj','Dv','Ds'][o.getDay()]+' · '+MESOS_LL[o.getMonth()].slice(0,3)+'</div><div class="n">'+o.getDate()+'</div><div class="t">'+esc(dd.t==='C'?'Cursa':dd.t==='E'?'Entrenament':dd.t==='X'?'Extra':'Opcional')+'</div>'+(cm?'<span class="k" style="background:'+cm[0]+';color:'+cm[1]+'">'+esc(pp.mat)+'</span>':'')+'</div>';}).join('')+'</div>';}
@@ -1778,6 +1879,8 @@ function renderIni(){
   T.push(['esp','Esportistes','Fitxes del grup','#EAF6FC','#0B6FA4']);
   if(esAdmin())T.push(['admin','Administració','Temporada, monitors i curses','#F8FDD6','#0E1A2B']);
   T.push(['aj','Còpies de seguretat','Desar o recuperar dades','#E8EAEE','#5B6B80']);
+  var nSes=ses.filter(function(x){return idsSessio(x).length;}).length,pct=tt?Math.round(tp*100/tt):0;
+  h=h.replace('%%DKST%%','<div class="dk-st"><h4>Assistència · '+esc(g.nom)+'</h4><div class="gr"><div><b>'+(tt?pct+'%':'–')+'</b><small>assistència</small></div><div><b>'+nSes+'</b><small>llistes passades</small></div><div><b>'+nEsp+'</b><small>esportistes</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div><p>'+(tt?'Presències: '+tp+' de '+tt+'.':'Encara no s\'ha passat cap llista.')+'</p></div>');
   h+='<div class="sec-t">Menú</div><div class="tiles'+(T.length%2?' senar':'')+'">'+T.map(function(t){return '<button class="tile" data-t="'+t[0]+'" style="--tc:'+t[4]+'"><span class="ic">'+svg(t[0])+'</span><b>'+esc(t[1])+'</b><small>'+esc(t[2])+'</small></button>';}).join('')+'</div>';
   h+='</div>';
   var F=['Bon dia, '+nom+'! Toca\'m i et dono un consell.'];
@@ -1805,6 +1908,38 @@ function renderIni(){
     else if(t==='esp'){U.eGrup=g.id;mostra('esp');}else if(t==='resum')mostra('resum');else if(t==='admin')mostra('mon');else if(t==='perfil')mostra('perfil');else if(t==='aj')mostra('aj');};});
 }
 $('bInici').onclick=function(){mostra('ini');};
+// ---------- MENÚ LATERAL PER A ORDINADOR (v6.0) ----------
+// Només es veu en pantalles grans (CSS). Fa les mateixes accions que les rajoles de l'Inici.
+IC.ini='<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>';
+function sideVes(t){
+  var g=grupV(U.grup)||grupV(primerV()),a=avui();
+  if(t==='ini')mostra('ini');
+  else if(t==='llista'){if(g)obreDia(g.id,a);else mostra('llista');}
+  else if(t==='esq'){U.kMode='plan';U.kTab='plan';if(g)U.kGrup=g.id;mostra('comp');}
+  else if(t==='compt'){U.kMode='comp';if(U.kTab!=='res')U.kTab='curses';if(g)U.kGrup=g.id;mostra('comp');}
+  else if(t==='esp'){if(g)U.eGrup=g.id;mostra('esp');}
+  else if(t==='admin')mostra('mon');
+  else if(t==='aj')mostra('aj');
+  else if(t==='perfil')mostra('perfil');
+}
+function pintaSide(){
+  var sd=$('side');if(!sd)return;
+  if(!USR){sd.innerHTML='';return;}
+  var g=grupV(U.grup),v=U.vista;
+  var act=v==='ini'?'ini':(v==='llista'||v==='resum')?'llista':v==='comp'?(U.kMode==='plan'?'esq':'compt'):v==='mon'?'admin':v;
+  var I=[['ini','Inici'],['llista','Llista i assistència']];
+  if(g&&esComp(g.id)){I.push(['esq','Planificació d\'entrenaments']);I.push(['compt','Competició']);}
+  I.push(['esp','Esportistes']);
+  if(esAdmin())I.push(['admin','Administració']);
+  I.push(['aj','Còpies de seguretat']);
+  var logo=document.querySelector('header img');
+  sd.innerHTML='<div class="sd-logo">'+(logo?logo.outerHTML:'')+'<div><b>Portal d\'entrenadors</b><small>Temporada '+esc(temporada().nom)+'</small></div></div>'+
+    '<div class="sd-t">Menú</div>'+I.map(function(x){return '<button class="sd-it'+(x[0]===act?' on':'')+'" data-s="'+x[0]+'">'+svg(x[0])+'<span>'+esc(x[1])+'</span></button>';}).join('')+
+    '<div class="sd-peu"><button class="sd-usr'+(v==='perfil'?' on':'')+'" data-s="perfil"><span class="hfoto">'+fotoHTML(USR)+'</span><span><b>'+esc(USR.nomPropi||USR.nom)+'</b><small>'+'El meu perfil</small></span></button>'+
+    '<button class="sd-it sd-sortir" data-s="sortir">'+svg('sortir')+'<span>Canviar d\'usuari</span></button></div>';
+  Array.prototype.forEach.call(sd.querySelectorAll('[data-s]'),function(b){b.onclick=function(){var t=b.getAttribute('data-s');if(t==='sortir')surt();else sideVes(t);};});
+}
+
 // ---------- ENTRADA AMB FACE ID / EMPREMTA (v5.7) ----------
 // Desbloqueig local amb una clau d'accés (passkey/WebAuthn) del mòbil. Sense servidor: la cara o l'empremta
 // no surten mai del mòbil; el portal només rep la confirmació del sistema. El PIN continua servint.
@@ -2344,7 +2479,7 @@ function pintaUsuari(){
   if(USR){$('hNom').textContent=USR.nom;$('hRol').textContent=esAdmin()?'Administració':'Monitor';$('hFoto').innerHTML=fotoHTML(USR);}
 }
 function surt(){
-  document.body.classList.remove('dins');
+  document.body.classList.remove('dins');if($('side'))$('side').innerHTML='';
   if($('lgAv'))lgReset();
   USR=null;try{localStorage.removeItem(KEY+'-usuari');}catch(e){}
   pintaUsuari();tancaModal();
