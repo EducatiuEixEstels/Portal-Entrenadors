@@ -509,7 +509,7 @@ body.dins header{display:none}
 
 /* ===== v6.0 · DISSENY PER A ORDINADOR (només pantalles de 1024 px o més; el mòbil no canvia) ===== */
 #side,.dk-st{display:none}
-.dk-l,.dk-r{display:contents}
+.dk-l,.dk-r,.dkc{display:contents}
 @media (min-width:1024px){
   /* v6.2: barra superior de vidre (liquid glass), sense menú lateral */
   body.dins #side{display:flex;align-items:center;gap:14px;position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1220px,calc(100% - 40px));height:72px;z-index:40;padding:0 12px 0 18px;border-radius:28px;color:var(--nit);
@@ -570,22 +570,54 @@ body.dins header{display:none}
   /* el menú de rajoles ja és al menú lateral: no es repeteix */
   .ini-cos>.tiles,.ini-cos>.sec-t:has(+.tiles){display:none}
   /* Seccions a dues columnes */
-  #v-llista,#v-resum,#v-esp,#v-cal{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);column-gap:22px;align-items:start}
-  #v-llista.hidden,#v-resum.hidden,#v-esp.hidden,#v-cal.hidden{display:none}
+  /* v6.4: seccions sense forats. Barra de filtres a dalt i contingut a tota l'amplada */
+  #v-llista,#v-resum,#v-esp,#v-cal,#v-mon,#v-aj{display:grid;column-gap:20px;align-items:start}
+  #v-llista.hidden,#v-resum.hidden,#v-esp.hidden,#v-cal.hidden,#v-mon.hidden,#v-aj.hidden{display:none}
+  #v-llista>*,#v-esp>*{grid-column:1/-1}
   #v-llista>.llseg,#v-resum>.llseg{grid-column:1/-1;max-width:520px}
-  #v-llista>:nth-child(2),#v-resum>:nth-child(2),#v-esp>:nth-child(1){grid-column:1;grid-row:2;position:sticky;top:96px}
-  #v-esp>:nth-child(1){grid-row:1}
-  #v-llista>:nth-child(3){grid-column:2;grid-row:2}
-  #v-esp>:nth-child(2){grid-column:2;grid-row:1}
-  #v-resum>:nth-child(3){grid-column:2;grid-row:2/span 2}
-  #v-resum>:nth-child(4){grid-column:1;grid-row:3}
+  /* Passar llista: data · grup · tipus en una fila */
+  #v-llista>:nth-child(2){display:grid;grid-template-columns:minmax(300px,1.2fr) 1fr 1fr;column-gap:18px;align-items:end}
+  #v-llista>:nth-child(2)>*{margin-top:0}
+  #v-llista>:nth-child(2)>.datebar{grid-column:1;grid-row:2;margin:0}
+  #v-llista>:nth-child(2)>#dLabel{grid-column:1;grid-row:3;margin-top:6px}
+  #v-llista>:nth-child(2)>label:nth-of-type(1){grid-column:2;grid-row:1}
+  #v-llista>:nth-child(2)>#lGrup{grid-column:2;grid-row:2}
+  #v-llista>:nth-child(2)>.grupFix{grid-column:2;grid-row:1/span 2;margin:0;align-self:end}
+  #v-llista>:nth-child(2)>#lDia{grid-column:2/-1;grid-row:3}
+  #v-llista>:nth-child(2)>label:nth-of-type(2){grid-column:3;grid-row:1}
+  #v-llista>:nth-child(2)>#lTipus{grid-column:3;grid-row:2}
+  #lList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+  #lList>*{margin:0}
+  #lList>:not(.ath){grid-column:1/-1}
+  /* Assistència: filtres i exportar a dalt, resum a tota l'amplada */
+  #v-resum{grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:stretch}
+  #v-resum>:nth-child(2){grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr 1.6fr 1fr;column-gap:16px;align-content:start}
+  #v-resum>:nth-child(2)>h2{grid-column:1/-1}
+  #v-resum>:nth-child(2)>label:nth-of-type(1),#v-resum>:nth-child(2)>.grupFix{grid-column:1;grid-row:2}
+  #v-resum>:nth-child(2)>#rGrup{grid-column:1;grid-row:3}
+  #v-resum>:nth-child(2)>.row{grid-column:2;grid-row:2/span 2}
+  #v-resum>:nth-child(2)>label:nth-of-type(2){grid-column:3;grid-row:2}
+  #v-resum>:nth-child(2)>#rTipus{grid-column:3;grid-row:3}
+  #v-resum>:nth-child(2)>.grupFix{grid-row:2/span 2;margin:0}
+  #v-resum>:nth-child(4){grid-column:2;grid-row:2}
+  #v-resum>:nth-child(3){grid-column:1/-1;grid-row:3}
+  /* Esportistes: barra a dalt i llista en dues columnes */
+  #v-esp>:nth-child(1){display:grid;grid-template-columns:minmax(240px,360px) 1fr;column-gap:20px;align-items:end}
+  #v-esp>:nth-child(1)>h2{grid-column:1/-1}
+  #v-esp>:nth-child(1)>*{grid-column:1}
+  #v-esp>:nth-child(1)>.btns{grid-column:2;grid-row:2/span 3;justify-content:flex-end;margin:0;align-self:end}
+  #eList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  #eList>:not(.list-item){grid-column:1/-1}
+  /* Calendari: dades i propers dies a l'esquerra, calendari a la dreta, mateixa alçada */
+  #v-cal{grid-template-columns:minmax(320px,400px) minmax(0,1fr);grid-template-rows:auto 1fr}
   #v-cal>:nth-child(1){grid-column:1;grid-row:1}
-  #v-cal>:nth-child(2){grid-column:1;grid-row:2}
-  #v-cal>:nth-child(3){grid-column:2;grid-row:1/span 3}
-  #v-mon,#v-aj{columns:2;column-gap:22px}
-  #v-mon.hidden,#v-aj.hidden{display:none}
-  #v-mon>.card,#v-aj>.card{break-inside:avoid;display:inline-block;width:100%}
-  #v-aj>p{column-span:all}
+  #v-cal>:nth-child(2){grid-column:1;grid-row:2;align-self:stretch;margin-bottom:0}
+  #v-cal>:nth-child(3){grid-column:2;grid-row:1/span 2;margin-bottom:0}
+  /* Administració i Còpies: dues columnes de la mateixa alçada */
+  #v-mon,#v-aj{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .dkc{display:flex;flex-direction:column}
+  .dkc>.card:not(.hidden){flex:1 0 auto}
+  #v-aj>p{grid-column:1/-1}
   #v-perfil{max-width:760px!important}
   .modal .box{max-width:560px}
 }
@@ -608,7 +640,9 @@ body.dins header{display:none}
 .avisos .lxfila{margin:6px 0 16px}
 .av-llista{display:flex;flex-direction:column;gap:10px}
 .pof .btn{text-decoration:none;display:inline-flex;align-items:center}
-#v-mon>.pof{column-span:all;display:block}
+#tInfo .stat b{white-space:nowrap}
+table.regles td:nth-child(3){white-space:nowrap}
+@media (max-width:600px){#tInfo .stat div:nth-child(2){flex:1.5}#tInfo .stat b{font-size:17px}#tInfo .stat div{padding:10px 6px}}
 .av-it{display:flex;align-items:center;gap:12px;width:100%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--nit);font:inherit;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .av-it .ic{flex:0 0 42px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--c,#005FC6);color:#fff}
 .av-it .ic svg{width:22px;height:22px}
@@ -743,6 +777,7 @@ body.dins header{display:none}
 
   <!-- MONITORS (només administració) -->
   <section id="v-mon" class="hidden">
+    <div class="dkc">
     <div class="card pof">
       <h2>Playoff</h2>
       <p class="small">Inscripcions, pagaments i fitxes del club.</p>
@@ -766,6 +801,7 @@ body.dins header{display:none}
       <div class="btns"><button class="btn" id="rImport">Importar inscrits i assignar grups</button></div>
       <div id="rRegles"></div>
     </div>
+    </div><div class="dkc">
     <div class="card">
       <h2>Monitors</h2>
       <p class="small">Cada monitor només veu els grups que té assignats i el seu calendari. Toqueu un monitor per canviar-li els grups, el PIN o preparar-li el paquet.</p>
@@ -777,11 +813,13 @@ body.dins header{display:none}
       <p class="small">Toqueu un grup per assignar-hi monitors.</p>
       <div id="mGrups"></div>
     </div>
+    </div>
   </section>
 
   <!-- AJUSTOS -->
   <section id="v-perfil" class="hidden"><div id="pfOut"></div></section>
   <section id="v-aj" class="hidden">
+    <div class="dkc">
     <div class="card nomesMonitor">
       <h2>Els meus grups</h2>
       <div id="aMeus"></div>
@@ -795,6 +833,7 @@ body.dins header{display:none}
       <div id="aGrups"></div>
       <div class="btns"><button class="btn sec" id="aAddGrup">+ Afegir grup</button></div>
     </div>
+    </div><div class="dkc">
     <div class="card nomesAdmin">
       <h2>Tipus de sessió</h2>
       <div id="aTipus"></div>
@@ -817,7 +856,8 @@ body.dins header{display:none}
       <p class="small" style="line-height:1.5">Són dades de persones menors d'edat. Recomanacions: mòbil amb bloqueig de pantalla, guardar només nom, cognoms, grup i any de naixement (cap dada de salut), no compartir les còpies en grups de WhatsApp amb famílies i esborrar les dades del dispositiu en acabar la temporada.</p>
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.3</p>
+    </div>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.4</p>
   </section>
 </main>
 
@@ -1869,7 +1909,7 @@ function renderIni(){
   var gs=GV(),g=grupV(U.grup),a=avui(),nom=(USR&&(USR.nomPila||USR.nom))||'';
   var MT='<svg class="mt" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 70 L55 34 L90 58 L150 12 L205 62 L245 40 L300 74 L350 30 L400 60 V110 H0Z" fill="rgba(255,255,255,.10)"/><path d="M150 12 L135 22 L150 19 L162 26Z M350 30 L338 40 L351 37 L361 43Z" fill="rgba(255,255,255,.55)"/><path d="M0 92 L70 62 L120 84 L190 50 L260 88 L320 66 L400 90 V110 H0Z" fill="#F1F4F9"/></svg>';
   var FL='<svg class="fl" style="right:22px;top:18px;width:54px;height:54px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg><svg class="fl" style="right:96px;top:64px;width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/></svg>';
-  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a))+'</div><span class="pbtns">'+(function(){var n=avisosCalcul().filter(function(x){return !x.info;}).length;return '<button class="pcamp" id="iAvis" aria-label="Avisos">'+svg('avis')+(n?'<span class="nb">'+n+'</span>':'')+'</button>';})()+'<button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></span></div><div class="hi">Hola, '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club</div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
+  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a).replace(/ de(l)? \d{4}$/,''))+'</div><span class="pbtns">'+(function(){var n=avisosCalcul().filter(function(x){return !x.info;}).length;return '<button class="pcamp" id="iAvis" aria-label="Avisos">'+svg('avis')+(n?'<span class="nb">'+n+'</span>':'')+'</button>';})()+'<button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></span></div><div class="hi">Hola, '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club</div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
   if(!g){h=h.replace('%%LX%%','<small>El Linx</small>Encara no tens cap grup assignat.');$('iOut').innerHTML=h+MT+'</div><div class="ini-cos"><div class="card"><div class="empty">Encara no teniu cap grup assignat. Parleu amb l\'administració del club.</div></div></div>';return;}
   if(gs.length>1&&gs.length<=6)h+='<div class="gchips">'+gs.map(function(x){var c=colGrup(x);return '<button class="gchip'+(x.id===g.id?' on':'')+'" data-g="'+esc(x.id)+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(x.nom)+'</button>';}).join('')+'</div>';
   else if(gs.length>6){h+='<select id="iGrup"></select>';}
