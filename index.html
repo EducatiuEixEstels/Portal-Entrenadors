@@ -916,7 +916,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.2</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.3</p>
   </section>
 </main>
 
@@ -981,6 +981,8 @@ var SECCIONS=['Competició','Lúdic','Adults'];
 var ESTATS=['P','R','J','A'];
 var NOM_ESTAT={P:'Present',R:'Retard',J:'Justificada',A:'Absent'};
 
+// Salutació segons l'hora: bon dia (6-14 h), bona tarda (14-21 h), bona nit (21-6 h)
+function salutacio(){var h=new Date().getHours();return h>=6&&h<14?'Bon dia':h>=14&&h<21?'Bona tarda':'Bona nit';}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function avui(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -2027,7 +2029,7 @@ function renderIni(){
   var gs=GV(),g=grupV(U.grup),a=avui(),nom=(USR&&(USR.nomPila||USR.nom))||'';
   var MT='<svg class="mt" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 70 L55 34 L90 58 L150 12 L205 62 L245 40 L300 74 L350 30 L400 60 V110 H0Z" fill="rgba(255,255,255,.10)"/><path d="M150 12 L135 22 L150 19 L162 26Z M350 30 L338 40 L351 37 L361 43Z" fill="rgba(255,255,255,.55)"/><path d="M0 92 L70 62 L120 84 L190 50 L260 88 L320 66 L400 90 V110 H0Z" fill="#F1F4F9"/></svg>';
   var FL='<svg class="fl" style="right:22px;top:18px;width:54px;height:54px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg><svg class="fl" style="right:96px;top:64px;width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/></svg>';
-  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a).replace(/ de(l)? \d{4}$/,''))+'</div><span class="pbtns">'+(function(){var n=avisosCalcul().filter(function(x){return !x.info;}).length;return '<button class="pcamp" id="iAvis" aria-label="Avisos">'+svg('avis')+(n?'<span class="nb">'+n+'</span>':'')+'</button>';})()+'<button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></span></div><div class="hi">Hola, '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club</div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
+  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a).replace(/ de(l)? \d{4}$/,''))+'</div><span class="pbtns">'+(function(){var n=avisosCalcul().filter(function(x){return !x.info;}).length;return '<button class="pcamp" id="iAvis" aria-label="Avisos">'+svg('avis')+(n?'<span class="nb">'+n+'</span>':'')+'</button>';})()+'<button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></span></div><div class="hi">'+salutacio()+', '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club</div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
   if(!g){h=h.replace('%%LX%%','<small>El Linx</small>Encara no tens cap grup assignat.');$('iOut').innerHTML=h+MT+'</div><div class="ini-cos"><div class="card"><div class="empty">Encara no teniu cap grup assignat. Parleu amb l\'administració del club.</div></div></div>';return;}
   if(gs.length>1&&gs.length<=6)h+='<div class="gchips">'+gs.map(function(x){var c=colGrup(x);return '<button class="gchip'+(x.id===g.id?' on':'')+'" data-g="'+esc(x.id)+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(x.nom)+'</button>';}).join('')+'</div>';
   else if(gs.length>6){h+='<select id="iGrup"></select>';}
@@ -2077,7 +2079,7 @@ function renderIni(){
   h=h.replace('%%DKST%%','<div class="dk-st"><h4>Assistència · '+esc(g.nom)+'</h4><div class="gr"><div><b>'+(tt?pct+'%':'–')+'</b><small>assistència</small></div><div><b>'+nSes+'</b><small>llistes passades</small></div><div><b>'+nEsp+'</b><small>esportistes</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div><p>'+(tt?'Presències: '+tp+' de '+tt+'.':'Encara no s\'ha passat cap llista.')+'</p></div>');
   h+='<div class="sec-t">Menú</div><div class="tiles'+(T.length%2?' senar':'')+'">'+T.map(function(t){return '<button class="tile" data-t="'+t[0]+'" style="--tc:'+t[4]+'"><span class="ic">'+svg(t[0])+'</span><b>'+esc(t[1])+'</b><small>'+esc(t[2])+'</small></button>';}).join('')+'</div>';
   h+='</div>';
-  var F=['Bon dia, '+nom+'! Toca\'m i et dono un consell.'];
+  var F=[salutacio()+', '+nom+'! Toca\'m i et dono un consell.'];
   if(false&&d&&!s)F.push(d.t==='C'?'Avui hi ha cursa: '+(d.n||'')+'. Molta sort a tothom!':'Avui toca '+NOM_DIA[d.t].toLowerCase()+'. No oblidis passar llista!');
   if(false)F.push('Llista feta! Bona feina, equip.');
   if(false)F.push(pl.tipus==='tracat'&&/SL/.test(pl.mat)?'Avui traçat d\'SL: cal portar proteccions!':'Esquís d\'avui: '+pl.mat+(pl.tipus==='lliure'?' · esquí lliure.':'.'));
@@ -2249,7 +2251,7 @@ function obreAvisos(inici){
   if(R.length)h+='<div class="av-sec">Recordatoris</div><div class="av-llista">'+R.map(function(x){return fila(x,A.indexOf(x));}).join('')+'</div>';
   $('avOut').innerHTML=h;
   $('avSub').textContent=dataLlarga(avui());
-  var frase=P.length?(inici?'Hola, '+nom+'! ':'')+(P.length===1?'Tens una cosa pendent.':'Tens '+P.length+' coses pendents.')+(R.length?' I et recordo '+(R.length===1?'una cosa':R.length+' coses')+'.':''):R.length?'Tot al dia! Només et recordo '+(R.length===1?'una cosa':'unes coses')+'.':'Tot al dia! No tens res pendent.';
+  var frase=P.length?(inici?salutacio()+', '+nom+'! ':'')+(P.length===1?'Tens una cosa pendent.':'Tens '+P.length+' coses pendents.')+(R.length?' I et recordo '+(R.length===1?'una cosa':R.length+' coses')+'.':''):R.length?'Tot al dia! Només et recordo '+(R.length===1?'una cosa':'unes coses')+'.':'Tot al dia! No tens res pendent.';
   if(!$('avAv'))$('avFila').innerHTML=avatarHTML('avAv',104)+'<div class="lxbub" id="avBub"></div>';
   $('avisos').classList.remove('hidden');$('avisos').scrollTop=0;
   linxDiu($('avBub'),frase,'El Linx');
@@ -2888,7 +2890,7 @@ function entra(u){
 $('lgLogo').innerHTML=document.querySelector('header img').outerHTML;
 $('lgFila').innerHTML=avatarHTML('lgAv',132)+'<div class="lxbub" id="lgBub"></div>';
 var LG_FRASES=['Hola! Sóc el Linx. Escriu el teu usuari per entrar.','Recorda: l\'usuari és la inicial del nom, el primer cognom i la inicial del segon.','Si és el primer cop en aquest mòbil, carrega el paquet del club.'];var lgF=0;
-function lgReset(){$('lgAv').classList.remove('amaga','mira','sense');linxDiu($('lgBub'),LG_FRASES[0],'El Linx');}
+function lgReset(){$('lgAv').classList.remove('amaga','mira','sense');linxDiu($('lgBub'),LG_FRASES[0].replace(/^Hola!/,salutacio()+'!'),'El Linx');}
 $('lgAv').onclick=function(){lgF=(lgF+1)%LG_FRASES.length;linxEstat(this,'salt');linxDiu($('lgBub'),LG_FRASES[lgF],'El Linx');};
 $('lgUsuari').addEventListener('focus',function(){var a=$('lgAv');a.classList.remove('amaga');a.classList.add('mira');linxDiu($('lgBub'),'Molt bé! Escriu el teu usuari.','El Linx');});
 $('lgUsuari').addEventListener('blur',function(){$('lgAv').classList.remove('mira','sense');});
