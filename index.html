@@ -70,6 +70,10 @@ textarea{min-height:110px;resize:vertical}
 .seg button.A.on{background:var(--vermell);border-color:var(--vermell);color:#fff}
 .obsbtn{flex:none;width:34px;height:40px;border:0;background:none;color:#B0BAC8;cursor:pointer;padding:0}
 .obsbtn.has{color:var(--blau)}
+.pujbtn{flex:none;width:34px;height:40px;border:0;background:none;color:#B0BAC8;cursor:pointer;padding:0;border-radius:10px}
+.pujbtn svg{width:22px;height:22px}
+.pujbtn.on{background:var(--llima);color:var(--nit)}
+.pjx{display:inline-block;margin-top:3px;font-size:11px;font-weight:bold;color:#3E7B00;background:#EEF9D0;border-radius:6px;padding:2px 6px}
 .obsbtn svg{width:22px;height:22px}
 .ath{cursor:pointer;border-radius:10px;padding:12px 8px;user-select:none;-webkit-user-select:none}
 .ath.on{background:var(--verdbg)}
@@ -153,7 +157,7 @@ tr:nth-child(even) td{background:var(--fila)}
 .matc{flex:none;min-width:64px;text-align:center;padding:8px 10px;border-radius:8px;font-weight:bold;font-size:14px}
 .matc.buit{background:#fff;border:1.5px dashed #B0BAC8;color:var(--gris);font-weight:normal}
 .passat{opacity:.5}
-@media(max-width:380px){.seg button{width:36px;height:38px}.obsbtn{width:28px}}
+@media(max-width:380px){.seg button{width:36px;height:38px}.obsbtn,.pujbtn{width:28px}}
 /* ===== Disseny v3: més visual i intuïtiu ===== */
 html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#F1F4F9}
 header{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:4px solid var(--llima)}
@@ -903,7 +907,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v6.9</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v7.0</p>
   </section>
 </main>
 
@@ -1129,7 +1133,12 @@ function mostra(v){
   render();
   pintaSide();
 }
+// Pujades de nivell: l'esportista passa al grup superior a partir de la data indicada (l'endemà de la llista).
+function aplicaPujades(){var canvi=false,a=avui();
+  (S.esportistes||[]).forEach(function(e){if(e.puja&&e.puja.des<=a){e.pujat={de:e.puja.de,a:e.puja.a,data:e.puja.des};e.grupId=e.puja.a;delete e.puja;e.mou=new Date().toISOString();canvi=true;}});
+  if(canvi)desa();}
 function render(){
+  aplicaPujades();
   if(U.vista==='ini')renderIni();
   else if(U.vista==='cal')renderCal();
   else if(U.vista==='llista')renderLlista();
@@ -1221,6 +1230,16 @@ function tocaSessio(ss){
   var vis=idsVisibles();var o={};(ss.llista||[]).forEach(function(id){o[id]=1;});vis.forEach(function(id){o[id]=1;});ss.llista=Object.keys(o);
   ss.actualitzat=new Date().toISOString();
 }
+var ICO_PUJ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+function pujaNivell(id,GS){var e=esp(id);if(!e)return;
+  if(e.puja&&e.puja.de===U.grup){
+    obreModal('<h2>Anul·lar la pujada?</h2><p class="small">'+esc(e.nom+' '+(e.cognoms||''))+' continuarà a '+esc(grup(U.grup).nom)+'.</p><div class="btns"><button class="btn" id="mOk">Anul·lar la pujada</button><button class="btn sec" id="mCanc">Tornar</button></div>');
+    $('mCanc').onclick=tancaModal;$('mOk').onclick=function(){delete e.puja;e.mou=new Date().toISOString();desa();tancaModal();renderLlista();toast('Pujada anul·lada');};return;}
+  var des=sumaDies(U.data,1);if(des<=avui())des=sumaDies(avui(),1);
+  obreModal('<h2>Pujar de nivell</h2><p>'+esc(e.nom+' '+(e.cognoms||''))+' passa de <b>'+esc(grup(U.grup).nom)+'</b> a <b>'+esc(GS.nom)+'</b>.</p><p class="small">A partir del '+esc(dataLlarga(des).replace(/^./,function(c){return c.toLowerCase();}))+' ja no sortirà a la vostra llista i apareixerà a la de '+esc(GS.nom)+'. Les llistes ja passades no canvien.</p><div class="btns"><button class="btn lima" id="mOk">↑ Pujar-lo de nivell</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
+  $('mCanc').onclick=tancaModal;
+  $('mOk').onclick=function(){e.puja={de:U.grup,a:GS.id,des:des,qui:USR?USR.nom:''};e.mou=new Date().toISOString();desa();tancaModal();renderLlista();toast('Pujarà a '+GS.nom+' el '+dataCurta(des));};
+}
 function renderLlista(){
   if(!grupV(U.grup))U.grup=primerV();
   if(!tipus(U.tipus))U.tipus=S.tipus.length?S.tipus[0].id:null;
@@ -1235,7 +1254,7 @@ function renderLlista(){
   if(!U.grup){list.innerHTML='<div class="empty">'+(esAdmin()?'Creeu un grup a Ajustos.':'Encara no teniu cap grup assignat. Parleu amb l\'administració del club.')+'</div>';$('lBtns').classList.add('hidden');$('lCounter').innerHTML='';return;}
   var s=sessioActual(false);
   var actius=espGrup(U.grup,false);
-  if(s){idsSessio(s).forEach(function(id){var e=esp(id);if(e&&e.baixa&&e.grupId===U.grup&&actius.indexOf(e)<0)actius.push(e);});actius.sort(ordena);}
+  if(s){idsSessio(s).forEach(function(id){var e=esp(id);if(e&&((e.baixa&&e.grupId===U.grup)||e.grupId!==U.grup)&&actius.indexOf(e)<0)actius.push(e);});actius.sort(ordena);}
   if(!actius.length){
     list.innerHTML='<div class="empty">Encara no hi ha esportistes.<br><button class="btn" id="lGoEsp" style="margin-top:12px">Afegir esportistes</button></div>';
     $('lGoEsp').onclick=function(){U.eGrup=U.grup;mostra('esp');};
@@ -1243,11 +1262,11 @@ function renderLlista(){
   }
   $('lBtns').classList.remove('hidden');
   var h='';
-  var PV=previstosDia(U.grup,U.data);
-  actius.forEach(function(e){
+  var PV=previstosDia(U.grup,U.data),GS=grup(U.grup)&&grup(U.grup).sup&&grup(grup(U.grup).sup)?grup(grup(U.grup).sup):null;
+  actius.forEach(function(e){var pj=e.puja&&e.puja.de===U.grup?e.puja:null,pjg=pj?grup(pj.a):null;
     var on=s&&esPresent(s,e.id);var o=s&&s.obs[e.id];var pvE=PV&&PV.indexOf(e.id)>=0;
-    h+='<div class="ath'+(on?' on':'')+'" data-id="'+esc(e.id)+'" role="button" aria-pressed="'+(on?'true':'false')+'"><div class="av">'+esc(inicials(e))+'</div><div class="nm"><b>'+esc(e.nom)+'</b><small>'+esc(e.cognoms||'')+(e.baixa?' · de baixa':'')+'</small>'+(pvE?'<span class="pvx">Previst</span>':'')+(o?'<small style="color:#005FC6">'+esc(o)+'</small>':'')+'</div>'+
-      '<button class="obsbtn'+(o?' has':'')+'" aria-label="Observació">'+ICO_OBS+'</button><div class="tick">'+ICO_OK+'</div></div>';
+    h+='<div class="ath'+(on?' on':'')+'" data-id="'+esc(e.id)+'" role="button" aria-pressed="'+(on?'true':'false')+'"><div class="av">'+esc(inicials(e))+'</div><div class="nm"><b>'+esc(e.nom)+'</b><small>'+esc(e.cognoms||'')+(e.baixa?' · de baixa':'')+'</small>'+(pvE?'<span class="pvx">Previst</span>':'')+(pj?'<span class="pjx">↑ Puja a '+esc(pjg?pjg.nom:'grup superior')+' des del '+esc(dataCurta(pj.des))+'</span>':'')+(o?'<small style="color:#005FC6">'+esc(o)+'</small>':'')+'</div>'+
+      (GS&&e.grupId===U.grup&&!e.baixa?'<button class="pujbtn'+(pj?' on':'')+'" aria-label="Pujar al grup superior">'+ICO_PUJ+'</button>':'')+'<button class="obsbtn'+(o?' has':'')+'" aria-label="Observació">'+ICO_OBS+'</button><div class="tick">'+ICO_OK+'</div></div>';
   });
   list.innerHTML=h;
   Array.prototype.forEach.call(list.querySelectorAll('.ath'),function(row){
@@ -1261,6 +1280,7 @@ function renderLlista(){
       comptador();
     };
     row.querySelector('.obsbtn').onclick=function(ev){ev.stopPropagation();editaObs(id);};
+    var pb=row.querySelector('.pujbtn');if(pb)pb.onclick=function(ev){ev.stopPropagation();pujaNivell(id,GS);};
   });
   comptador();
   $('lSaved').textContent=s&&s.actualitzat?'Desat · '+new Date(s.actualitzat).toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'}):'';
@@ -2350,9 +2370,10 @@ function editaItem(tip,id){
   '<h3>Assignació automàtica d\'esportistes</h3><p class="small" style="margin-top:-4px">Quan importeu esportistes, van a aquest grup si el servei contractat i l\'any de naixement hi coincideixen.</p>'+
   '<label class="f">Servei que contracta la família</label><input type="text" id="mServ" list="llServ" value="'+esc(it.servei||'')+'" placeholder="Competició, Lúdic, Flexible…"><datalist id="llServ">'+serveisClub().map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist>'+
   '<div class="row"><div><label class="f">Nascuts des de</label><input type="number" inputmode="numeric" id="mAD" value="'+esc(it.anyDe||'')+'" placeholder="(sense límit)"></div><div><label class="f">fins a</label><input type="number" inputmode="numeric" id="mAF" value="'+esc(it.anyFins||'')+'" placeholder="(sense límit)"></div></div>':'')+'<div class="btns"><button class="btn" id="mOk">Desar</button><button class="btn sec" id="mCanc">Cancel·lar</button>'+(id?'<button class="btn perill" id="mDel">Eliminar</button>':'')+'</div>');
+  if(tip==='grup'){var sw=document.createElement('div');sw.innerHTML='<label class="f">Grup superior (per pujar de nivell des de la llista)</label><select id="mSup"><option value="">— Cap —</option>'+S.grups.filter(function(g){return g.id!==id;}).map(function(g){return '<option value="'+esc(g.id)+'"'+(it.sup===g.id?' selected':'')+'>'+esc(g.nom)+'</option>';}).join('')+'</select><p class="small" style="margin:4px 0 0">Si en trieu un, a passar llista sortirà una fletxa per pujar l\'esportista a aquest grup a partir de l\'endemà.</p>';var bt=$('modalBox').querySelector('h3');bt.parentNode.insertBefore(sw,bt);}
   $('mCanc').onclick=tancaModal;
   $('mOk').onclick=function(){var n=$('mNom').value.trim();if(!n)return;
-    if(tip==='grup'){var g=id?it:{id:uid()};g.nom=n;g.sec=$('mSec').value;if(!id)S.grups.push(g);if(!S.cal)S.cal={};if(!S.cal[g.id])S.cal[g.id]={anys:'',nota:'',dies:{}};S.cal[g.id].anys=$('mAnys').value.trim();g.servei=$('mServ').value.trim();g.anyDe=parseInt($('mAD').value,10)||null;g.anyFins=parseInt($('mAF').value,10)||null;}
+    if(tip==='grup'){var g=id?it:{id:uid()};g.nom=n;g.sec=$('mSec').value;if(!id)S.grups.push(g);if(!S.cal)S.cal={};if(!S.cal[g.id])S.cal[g.id]={anys:'',nota:'',dies:{}};S.cal[g.id].anys=$('mAnys').value.trim();g.servei=$('mServ').value.trim();g.anyDe=parseInt($('mAD').value,10)||null;g.anyFins=parseInt($('mAF').value,10)||null;g.sup=$('mSup').value||'';}
     else{if(id)it.nom=n;else arr.push({id:uid(),nom:n});}
     desa();tancaModal();pintaUsuari();renderAjustos();};
   if(id)$('mDel').onclick=function(){
@@ -2628,7 +2649,7 @@ function paquetDe(id){
   var cal={};ids.forEach(function(g){if(S.cal&&S.cal[g])cal[g]=S.cal[g];});
   return {versio:1,paquet:{monitorId:u.id,nom:u.nom,creat:new Date().toISOString(),caduca:temporada().fi},cal:cal,temporada:temporada(),
     usuaris:[{id:u.id,nom:u.nom,rol:u.rol==='coord'?'coord':'monitor',pin:u.pin,pinProvisional:u.pinProvisional!==false,pinData:u.pinData||'',usuari:u.usuari,nomPila:u.nomPila,cog1:u.cog1,cog2:u.cog2,grups:ids.slice()}].concat(u.rol!=='coord'?[]:S.usuaris.filter(function(m){return m.rol==='monitor'&&m.actiu!==false&&(m.grups||[]).some(function(x){return ids.indexOf(x)>=0;});}).map(function(m){return {id:m.id,nom:m.nom,rol:'monitor',pin:m.pin,pinProvisional:m.pinProvisional!==false,pinData:m.pinData||'',usuari:m.usuari,nomPila:m.nomPila,cog1:m.cog1,cog2:m.cog2,grups:m.grups.filter(function(x){return ids.indexOf(x)>=0;})};})),grups:gs,tipus:S.tipus,
-    esportistes:S.esportistes.filter(function(e){return ids.indexOf(e.grupId)>=0;}),sessions:ses,
+    esportistes:S.esportistes.filter(function(e){return ids.indexOf(e.grupId)>=0||(e.puja&&ids.indexOf(e.puja.a)>=0);}),sessions:ses,
     plans:(function(){var o={};ids.forEach(function(g){if(S.plans&&S.plans[g])o[g]=S.plans[g];});return o;})(),
     previstos:(function(){var o={};ids.forEach(function(g){if(S.previstos&&S.previstos[g])o[g]=S.previstos[g];});return o;})(),
     formularis:(function(){var o={};ids.forEach(function(g){if(S.formularis&&S.formularis[g])o[g]=S.formularis[g];});return o;})(),
@@ -2747,6 +2768,7 @@ function combina(D){
     var ex=esp(e.id)||S.esportistes.filter(function(x){return x.grupId===gid&&x.nom.toLowerCase()===e.nom.toLowerCase()&&(x.cognoms||'').toLowerCase()===(e.cognoms||'').toLowerCase();})[0];
     if(!ex){ex={id:e.id,nom:e.nom,cognoms:e.cognoms||'',any:e.any||'',grupId:gid,baixa:!!e.baixa};S.esportistes.push(ex);r.e++;}
     mapE[e.id]=ex.id;
+    if((e.mou||'')>(ex.mou||'')){ex.mou=e.mou;ex.grupId=mapG[e.grupId]||e.grupId;if(e.puja)ex.puja={de:mapG[e.puja.de]||e.puja.de,a:mapG[e.puja.a]||e.puja.a,des:e.puja.des,qui:e.puja.qui};else delete ex.puja;if(e.pujat)ex.pujat=e.pujat;}
   });
   Object.keys(D.sessions).forEach(function(k){
     var s=D.sessions[k];var gid=mapG[s.grupId]||s.grupId,tid=mapT[s.tipusId]||s.tipusId;var nk=claveSessio(s.data,gid,tid);
