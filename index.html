@@ -907,7 +907,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v7.2</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v7.2.1</p>
   </section>
 </main>
 
@@ -1053,10 +1053,10 @@ function grupsMinis(){
     var usat=S.esportistes.some(function(e){return e.grupId===g.id||(e.puja&&e.puja.a===g.id);})||Object.keys(S.sessions).some(function(k){return S.sessions[k].grupId===g.id;})||S.usuaris.some(function(u){return (u.grups||[]).indexOf(g.id)>=0;});
     if(usat)return;S.grups.splice(S.grups.indexOf(g),1);if(S.cal)delete S.cal[g.id];});
   S.grups.forEach(function(g){if(g.sup&&!grup(g.sup))delete g.sup;});
-  var p=grup('l-minis8')||grup('l-minis46');if(!p)return;var pos=S.grups.indexOf(p),ant=null;
+  var p=grup('l-minis8')||grup('l-minis46')||S.grups.filter(function(g){return g.sec==='Lúdic';})[0];var pos=p?S.grups.indexOf(p):S.grups.length-1,ant=null;
   MINIS_GRUPS.forEach(function(x){if((S.grupsEliminats||[]).indexOf(x[0])>=0)return;var g=grup(x[0]);
     if(!g){g={id:x[0],nom:x[1],sec:'Lúdic',niv:x[2],pare:'l-minis46'};S.grups.splice(++pos,0,g);
-      var cp=S.cal&&(S.cal['l-minis46']||S.cal['l-minis8']);if(cp){var c=JSON.parse(JSON.stringify(cp));c.anys='2019-2024';c.nota=(c.nota?c.nota+' ':'')+'Nivell '+x[2]+' · '+NIVELLS[x[2]]+'.';S.cal[x[0]]=c;}}
+      var cp=S.cal&&(S.cal['l-minis46']||S.cal['l-minis8']||(p&&S.cal[p.id]));if(!cp&&S.cal){var b0=CAL.filter(function(c){return c.id==='l-minis46';})[0];if(b0)cp={anys:'',nota:'',dies:b0.dies};}if(cp){var c=JSON.parse(JSON.stringify(cp));c.anys='2019-2024';c.nota=(c.nota?c.nota+' ':'')+'Nivell '+x[2]+' · '+NIVELLS[x[2]]+'.';S.cal[x[0]]=c;}}
     else pos=S.grups.indexOf(g);
     if(ant&&!ant.sup)ant.sup=x[0];ant=g;});
 }
@@ -1073,7 +1073,7 @@ function normalitza(){
   if(!S.temporada)S.temporada={nom:'2026-27',inici:INICI_TEMPORADA,fi:'2027-04-30'};
   if(!S.linxAnul){Object.keys(S.cal||{}).forEach(function(g){var d=S.cal[g].dies&&S.cal[g].dies['2026-12-28'];if(d&&d.t==='C'&&/Linx de Neu/.test(d.n||'')&&!d.anul){d.n='Linx de Neu (cursa del club) · ANUL·LADA';d.i='Es mirarà de fer més endavant. Us informarem de la nova data.';d.anul=true;}});S.linxAnul=1;}
   if(!S.nivellsV){afegeixNivells();S.nivellsV=1;}
-  if(S.nivellsV<2){grupsMinis();S.nivellsV=2;}
+  if(S.nivellsV<3){grupsMinis();S.nivellsV=3;}
   if(!S.reglesV){S.grups.forEach(function(g){var d=REGLES_DEF[g.id];if(d&&g.servei==null){g.servei=d[0];g.anyDe=d[1];g.anyFins=d[2];}});S.reglesV=1;}
 }
 // Regles d'assignació per defecte (temporada 2026-27): servei contractat + anys de naixement.
