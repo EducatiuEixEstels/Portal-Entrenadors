@@ -1,6 +1,6 @@
 // Service worker: guarda l'app al mòbil perquè funcioni sense connexió.
-const CACHE = 'elit-portal-entrenadors-v48';
-const FITXERS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'elit-portal-entrenadors-v49';
+const FITXERS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './fb.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FITXERS)).then(() => self.skipWaiting()));
 });
