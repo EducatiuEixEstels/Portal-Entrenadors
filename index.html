@@ -501,22 +501,27 @@ body.dins header{display:none}
 .xips:has(div:only-child) .ll{grid-column:1/-1}
 .prot{margin-top:8px;background:#D0021B;color:#fff;font-weight:900;border-radius:14px;padding:9px 12px;text-align:center;position:relative;z-index:1}
 .tiles.senar .tile:last-child{grid-column:1/-1;min-height:0}
-/* v8.9 Menú del mòbil en estil «liquid glass» (només mòbil i tauleta) */
+/* v9.0 Barra de menú inferior flotant en estil «liquid glass» (només mòbil i tauleta) */
+#tabbar{display:none}
 @media (max-width:1023px){
-  .tiles{position:relative;isolation:isolate;padding:14px;margin:0 -6px 14px;border-radius:34px;background:linear-gradient(135deg,rgba(0,95,198,.22),rgba(14,26,43,.10) 45%,rgba(220,245,0,.20));}
-  .tiles:before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
-    background:radial-gradient(38% 30% at 18% 22%,rgba(0,95,198,.55),transparent 70%),radial-gradient(34% 28% at 82% 30%,rgba(220,245,0,.55),transparent 70%),radial-gradient(40% 32% at 30% 82%,rgba(11,111,164,.45),transparent 70%),radial-gradient(36% 30% at 80% 85%,rgba(227,116,0,.35),transparent 70%);filter:blur(6px)}
-  .tile{background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.22) 55%,rgba(255,255,255,.32) 100%);
-    -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-    border:1px solid rgba(255,255,255,.55);border-radius:28px;
-    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 18px rgba(255,255,255,.25),0 10px 28px rgba(14,40,80,.16)}
-  .tile:before{content:'';position:absolute;left:10%;right:10%;top:1px;height:42%;border-radius:28px 28px 60% 60%/28px 28px 30px 30px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;z-index:0}
-  .tile:after{opacity:.22;filter:blur(14px);width:110px;height:110px;right:-30px;bottom:-30px}
-  .tile .ic{position:relative;z-index:1;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(0,0,0,.18),0 6px 14px rgba(14,26,43,.22)!important}
-  .tile .ic:after{content:'';position:absolute;left:18%;right:18%;top:6%;height:38%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
-  .tile small{color:#3C4B5F}
-  .tile:active{transform:scale(.96);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 4px 12px rgba(14,40,80,.18)}
+  body.dins #tabbar{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;width:min(440px,calc(100% - 24px));height:68px;padding:6px;gap:2px;border-radius:34px;
+    background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.48));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
+    border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3),0 12px 32px rgba(14,30,60,.22),0 2px 6px rgba(14,30,60,.10)}
+  #tabbar:before{content:'';position:absolute;left:8%;right:8%;top:1px;height:45%;border-radius:34px 34px 50% 50%/34px 34px 20px 20px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
+  #tabbar .tb{position:relative;flex:1;min-width:0;border:0;background:none;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#3C4B5F;font:inherit;font-size:10px;letter-spacing:-.2px;font-weight:800;padding:0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+  #tabbar .tb svg{width:24px;height:24px}
+  #tabbar .tb span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tabbar .tb.on{color:var(--nit);background:linear-gradient(180deg,rgba(230,255,46,.95),rgba(207,230,0,.9));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 4px 12px rgba(160,190,0,.35)}
+  #tabbar .tb:active{transform:scale(.92)}
+  #tabbar .tb .nb{position:absolute;top:4px;right:calc(50% - 20px)}
+  body.dins main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.dins #bInici{display:none}
+  body.dins .ini-cos>.tiles,body.dins .ini-cos>.sec-t:has(+.tiles){display:none}
+  .tbsheet .tbl{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .tbsheet .tbl button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #E1E7EF;background:#F7F9FC;border-radius:16px;padding:12px 14px;font:inherit;font-weight:800;font-size:16px;color:var(--nit);cursor:pointer;text-align:left}
+  .tbsheet .tbl button svg{width:22px;height:22px;color:var(--blau)}
 }
+
 
 .portada .tp .r{gap:12px}.portada .tp .r span:last-child{white-space:nowrap}
 .st-fila{display:flex;align-items:center;justify-content:space-between}
@@ -725,6 +730,7 @@ table.regles td:nth-child(3){white-space:nowrap}
 </header>
 
 <aside id="side" aria-label="Menú"></aside>
+<div id="tabbar" role="navigation" aria-label="Menú"></div>
 <main>
   <div id="barra" class="barra hidden"><button id="bInici" aria-label="Tornar a l'inici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Inici</button><b id="bTitol"></b></div>
   <!-- INICI -->
@@ -941,7 +947,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.9</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.0</p>
   </section>
 </main>
 
@@ -2344,6 +2350,22 @@ function pintaSide(){
     '<button class="sd-usr'+(v==='perfil'?' on':'')+'" data-s="perfil" title="El meu perfil" aria-label="El meu perfil">'+fotoHTML(USR)+'</button>'+
     '<button class="sd-rd" data-s="sortir" title="Canviar d\'usuari" aria-label="Canviar d\'usuari">'+svg('sortir')+'</button></div>';
   Array.prototype.forEach.call(sd.querySelectorAll('[data-s]'),function(b){b.onclick=function(){var t=b.getAttribute('data-s');if(t==='sortir')surt();else if(t==='inst')instalaApp();else sideVes(t);};});
+  pintaTabbar(I.filter(function(x){return x[0]!=='avis';}),act,nAv);
+}
+// Barra inferior del mòbil: les 4 primeres opcions del menú i «Més» amb la resta.
+function pintaTabbar(I,act,nAv){var tb=$('tabbar');if(!tb)return;
+  var P=I.slice(0,4),M=I.slice(4),mesOn=M.some(function(x){return x[0]===act;})||act==='perfil';
+  tb.innerHTML=P.map(function(x){return '<button class="tb'+(x[0]===act?' on':'')+'" data-s="'+x[0]+'" aria-label="'+esc(x[1])+'">'+svg(x[0])+'<span>'+esc(x[2]||x[1])+'</span></button>';}).join('')+
+    '<button class="tb'+(mesOn?' on':'')+'" data-s="mes" aria-label="Més opcions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Més</span>'+(nAv?'<span class="nb">'+nAv+'</span>':'')+'</button>';
+  Array.prototype.forEach.call(tb.querySelectorAll('[data-s]'),function(b){b.onclick=function(){var t=b.getAttribute('data-s');if(t==='mes')obreMesTab(M,nAv);else sideVes(t);};});
+}
+function obreMesTab(M,nAv){
+  var L=M.concat([['avis','Avisos'+(nAv?' ('+nAv+')':'')],['perfil','El meu perfil']]);
+  if(!esInstallada())L.push(['inst','Instal·lar l\'app']);
+  L.push(['sortir','Canviar d\'usuari']);
+  obreModal('<div class="tbsheet"><h2>Més</h2><div class="tbl">'+L.map(function(x){return '<button data-s="'+x[0]+'">'+svg(x[0])+(x[1])+'</button>';}).join('')+'</div><div class="btns"><button class="btn sec" id="mCanc">Tancar</button></div></div>');
+  $('mCanc').onclick=tancaModal;
+  Array.prototype.forEach.call($('modalBox').querySelectorAll('.tbl [data-s]'),function(b){b.onclick=function(){var t=b.getAttribute('data-s');tancaModal();if(t==='sortir')surt();else if(t==='inst')instalaApp();else sideVes(t);};});
 }
 // ---------- INSTAL·LAR L'APP A L'ORDINADOR (v8.8) ----------
 IC.inst='<path d="M12 3v12M7 10l5 5 5-5"/><rect x="3" y="17" width="18" height="4" rx="1.5"/>';
