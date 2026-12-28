@@ -916,7 +916,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.3</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.4</p>
   </section>
 </main>
 
@@ -2806,7 +2806,7 @@ $('aFile').onchange=function(){
       '<div class="btns"><button class="btn" id="mMerge">Combinar</button><button class="btn perill" id="mRepl">Substituir</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
     $('mCanc').onclick=tancaModal;
     if(!esAdmin()||NV.on){$('mRepl').remove();var w=document.querySelector('#modalBox .warn');if(w)w.remove();}
-    $('mRepl').onclick=function(){if(D.paquet){alert('Aquesta còpia ve del mòbil d\'un entrenador/a: feu servir «Combinar».');return;}if(!confirm('Segur que voleu substituir totes les dades d\'aquest dispositiu?'))return;var us=S.usuaris;S=D;if(!S.usuaris)S.usuaris=us;normalitza();desa();tancaModal();toast('Dades substituïdes');USR=usuari(USR.id);if(!USR){surt();return;}render();};
+    if($('mRepl'))$('mRepl').onclick=function(){if(D.paquet){alert('Aquesta còpia ve del mòbil d\'un entrenador/a: feu servir «Combinar».');return;}if(!confirm('Segur que voleu substituir totes les dades d\'aquest dispositiu?'))return;var us=S.usuaris;S=D;if(!S.usuaris)S.usuaris=us;normalitza();desa();tancaModal();toast('Dades substituïdes');USR=usuari(USR.id);if(!USR){surt();return;}render();};
     $('mMerge').onclick=function(){var r=combina(D);desa();tancaModal();toast('Combinat: +'+r.e+' esportistes, +'+r.s+' llistes noves, '+r.m+' llistes ajuntades'+(r.u?', +'+r.u+' entrenadors/es':''));render();};
   }
 };
