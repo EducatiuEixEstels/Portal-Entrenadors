@@ -144,6 +144,8 @@ tr:nth-child(even) td{background:var(--fila)}
 .rol{font-size:11px;font-weight:bold;padding:3px 7px;border-radius:6px;background:#E6EEF9;color:var(--blau)}
 .rol.admin{background:var(--llima);color:var(--nit)}
 .rol.coord{background:#FDF1E0;color:#C26A00}
+.nvlinks{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 2px 4px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.8)}.nvlinks button{background:none;border:0;color:rgba(255,255,255,.85);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 0}
+.nvest{display:inline-block;margin-top:6px;font-size:13px;font-weight:bold;padding:5px 10px;border-radius:8px;background:#E8F6EC;color:#1E7B3A}.nvest.pend,.nvest.carrega{background:#FFF4E0;color:#B05E00}.nvest.off{background:#EEF1F5;color:#5B6B80}.nvest.error{background:#FDECEC;color:#C0001A}
 .chk{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px}
 .chk input{width:20px;height:20px;flex:none}
 .grupFix{margin-top:10px}
@@ -889,6 +891,11 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div id="aTipus"></div>
       <div class="btns"><button class="btn sec" id="aAddTipus">+ Afegir tipus</button></div>
     </div>
+    <div class="card hidden" id="nvCard">
+      <h2>Sincronització</h2>
+      <p class="small">Les dades es desen al servidor del club i les veuen els companys dels mateixos grups. Si no hi ha connexió, es desen al mòbil i s'envien soles quan torna.</p>
+      <div class="nvest" id="nvEstat"></div>
+    </div>
     <div class="card">
       <h2>Còpia de seguretat</h2>
       <p class="small">Les dades es guarden només en aquest dispositiu. La còpia es desa xifrada amb contrasenya: deseu-la a iCloud Drive i carregueu-la en un altre dispositiu per tenir-hi les mateixes dades. També podeu carregar-hi una còpia de l'app d'assistència U12: els esportistes i les llistes del grup U12 s'hi afegeixen.</p>
@@ -907,7 +914,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v7.2.1</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.0</p>
   </section>
 </main>
 
@@ -953,6 +960,13 @@ table.regles td:nth-child(3){white-space:nowrap}
 
 <script>
 (function(){
+var NUVOL_CFG=null;
+var NV={on:false,app:null,auth:null,db:null,uid:null,unsub:[],remot:{},parts:{},llest:false,cua:null,pendent:0,estat:'',emu:false};
+(function(){
+  var q=location.search||'';
+  if(/[?&]emu=1/.test(q)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){NUVOL_CFG={apiKey:'demo-key',authDomain:'demo-elit.firebaseapp.com',projectId:'demo-elit',appId:'demo'};NV.emu=true;}
+  if(NUVOL_CFG)NV.on=true;
+})();
 'use strict';
 var KEY='elit-portal-entrenadors-v1';
 var INICI_TEMPORADA='2026-11-28';
@@ -988,6 +1002,7 @@ function estatInicial(){
 }
 var S;
 function carrega(){
+  if(NV.on){S={versio:1,grups:[],tipus:estatInicial().tipus,esportistes:[],sessions:{},usuaris:[],cal:{},plans:{},curses:{},resultats:{},previstos:{},formularis:{},nivellsV:9,reglesV:1,linxAnul:1};return;}
   try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
   if(!S||!S.grups){S=estatInicial();desa();}
   normalitza();
@@ -1094,6 +1109,7 @@ function candidatsGrup(servei,any){
 function serveisClub(){var v={};S.grups.forEach(function(g){if(g.servei)v[g.servei]=1;});return Object.keys(v);}
 function desa(){
   S.actualitzat=new Date().toISOString();
+  if(NV.on){nvPuja();return true;}
   try{localStorage.setItem(KEY,JSON.stringify(S));return true;}
   catch(e){alert("No s'han pogut desar les dades en aquest dispositiu. Feu una còpia de seguretat.");return false;}
 }
@@ -2210,7 +2226,7 @@ function avisosCalcul(){
   });
   // 4. còpia de seguretat (les llistes dels entrenadors/es arriben a l'administració amb la còpia)
   var nS=Object.keys(S.sessions).length;
-  if(nS){var ult=null;try{ult=localStorage.getItem(KEY+'-ultimacopia');}catch(e){}
+  if(nS&&!NV.on){var ult=null;try{ult=localStorage.getItem(KEY+'-ultimacopia');}catch(e){}
     var dd=ult?Math.floor((Date.now()-new Date(ult).getTime())/864e5):null;
     if(dd===null||dd>=7)A.push({c:'#5B6B80',ic:'aj',t:dd===null?'Encara no heu desat cap còpia':'Fa '+dd+' dies de l\'última còpia',s:esAdmin()?'Deseu una còpia de seguretat de les dades.':'Deseu-la i envieu-la a l\'administració perquè tingui les vostres llistes.',b:'Desar',f:function(){mostra('aj');}});}
   // 5. administració
@@ -2297,19 +2313,19 @@ function activaBio(u,fet){
     user:{id:enc.encode(u.id).slice(0,64),name:u.usuari||u.nom,displayName:u.nom},
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}})
-  .then(function(c){u.bio={id:b64u(c.rawId),data:new Date().toISOString()};delete u.bioNo;desa();toast(nomBio()+' activat');if(fet)fet(true);})
+  .then(function(c){u.bio={id:b64u(c.rawId),data:new Date().toISOString()};delete u.bioNo;if(NV.on){var l=nvLocal(u.id);l.bio=u.bio;delete l.bioNo;nvDesaLocal(u.id,l);}desa();toast(nomBio()+' activat');if(fet)fet(true);})
   .catch(function(e){toast('No s\'ha activat '+nomBio());if(fet)fet(false);});}
 function oferBio(u){if(!u||u.bio||u.bioNo||USR!==u)return;bioPossible(function(ok){if(!ok)return;
   obreModal('<h2>Entrar amb '+nomBio()+'?</h2><p class="small" style="line-height:1.45">A partir d\'ara podreu entrar en aquest mòbil només mirant-lo (o amb l\'empremta), sense escriure el PIN. La cara o l\'empremta no surten mai del mòbil. El PIN continua servint si falla.</p>'+
     '<div class="btns"><button class="btn" id="mOk">Sí, activar '+nomBio()+'</button><button class="btn sec" id="mCanc">Ara no</button></div>');
   $('mOk').onclick=function(){tancaModal();activaBio(u);};
-  $('mCanc').onclick=function(){u.bioNo=true;desa();tancaModal();};});}
+  $('mCanc').onclick=function(){u.bioNo=true;if(NV.on){var l=nvLocal(u.id);l.bioNo=true;nvDesaLocal(u.id,l);}desa();tancaModal();};});}
 $('lgBio').onclick=function(){var us=usuarisBio();if(!us.length)return;
   navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:us.map(function(u){return {type:'public-key',id:deB64u(u.bio.id)};}),userVerification:'required',timeout:60000}})
   .then(function(c){var id=b64u(c.rawId);var u=us.filter(function(x){return x.bio.id===id;})[0];
     if(!u){toast('No s\'ha reconegut cap usuari');return;}
     if(S.paquet&&S.paquet.caduca&&avui()>S.paquet.caduca){alert('El paquet del club ha caducat. Demaneu-ne un de nou a l\'administració i carregueu-lo.');return;}
-    entra(u);})
+    if(NV.on){NV.desbloq=true;nvEntraFinal();return;}entra(u);})
   .catch(function(){toast('Entreu amb el PIN');$('lgUsuari').focus();});};
 
 // ---------- EL MEU PERFIL (v5.1) ----------
@@ -2327,23 +2343,24 @@ function renderPerfil(){
     '<label class="f">Primer cognom</label><input type="text" id="pfC1" value="'+esc(u.cog1||'')+'"><label class="f">Segon cognom</label><input type="text" id="pfC2" value="'+esc(u.cog2||'')+'">'+
     '<label class="f">Usuari per entrar</label><div class="pf-usr">'+esc(u.usuari||'')+'</div><p class="small">L\'usuari d\'entrada no canvia en canviar el nom. Si cal canviar-lo, ho fa l\'administració.</p>'+
     '<button class="btn" id="pfDesa">Desar les dades</button></div>'+
-    '<div class="card"><h2>Canviar el PIN</h2><label class="f">PIN actual</label><input type="password" id="pfP0" inputmode="numeric" autocomplete="current-password">'+
+    (NV.on?'<div class="card"><h2>Canviar el PIN</h2><p class="small">És el mateix PIN per a qualsevol mòbil o ordinador.</p><button class="btn" id="pfPw">Canviar el PIN</button></div>':'<div class="card"><h2>Canviar el PIN</h2><label class="f">PIN actual</label><input type="password" id="pfP0" inputmode="numeric" autocomplete="current-password">'+
     '<label class="f">PIN nou (mínim 4 xifres)</label><input type="password" id="pfP1" inputmode="numeric" autocomplete="new-password"><label class="f">Repetiu el PIN nou</label><input type="password" id="pfP2" inputmode="numeric" autocomplete="new-password">'+
-    '<p class="small">No es poden fer servir combinacions fàcils com 0000 o 1234.</p><button class="btn" id="pfPin">Canviar el PIN</button></div>'+
+    '<p class="small">No es poden fer servir combinacions fàcils com 0000 o 1234.</p><button class="btn" id="pfPin">Canviar el PIN</button></div>')+
     '<div class="card hidden" id="pfBioC"><h2>Entrar amb '+nomBio()+'</h2><p class="small" id="pfBioT"></p><button class="btn" id="pfBio"></button></div>'+
-    '<div class="card"><p class="small" style="margin-top:0">La foto i les dades es desen només en aquest mòbil. No es comparteixen amb ningú ni viatgen a les còpies.</p><button class="btn sec" id="pfSurt">Canviar d\'usuari</button></div>';
+    '<div class="card"><p class="small" style="margin-top:0">'+(NV.on?'La foto es desa només en aquest mòbil.':'La foto i les dades es desen només en aquest mòbil. No es comparteixen amb ningú ni viatgen a les còpies.')+'</p><button class="btn sec" id="pfSurt">Canviar d\'usuari</button></div>';
   $('pfOut').innerHTML=h;
   $('pfFotoB').onclick=$('pfFoto').onclick=function(){$('pfFile').click();};
-  $('pfFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;reduFoto(f,function(d){u.foto=d;try{desa();}catch(e){delete u.foto;alert('No hi ha prou espai per desar la foto.');return;}pintaUsuari();renderPerfil();toast('Foto desada');});};
-  if($('pfFotoX'))$('pfFotoX').onclick=function(){if(!confirm('Voleu treure la foto?'))return;delete u.foto;desa();pintaUsuari();renderPerfil();toast('Foto treta');};
+  $('pfFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;reduFoto(f,function(d){u.foto=d;if(NV.on){var l=nvLocal(u.id);l.foto=d;nvDesaLocal(u.id,l);}try{desa();}catch(e){delete u.foto;alert('No hi ha prou espai per desar la foto.');return;}pintaUsuari();renderPerfil();toast('Foto desada');});};
+  if($('pfFotoX'))$('pfFotoX').onclick=function(){if(!confirm('Voleu treure la foto?'))return;delete u.foto;if(NV.on){var l=nvLocal(u.id);delete l.foto;nvDesaLocal(u.id,l);}desa();pintaUsuari();renderPerfil();toast('Foto treta');};
   $('pfDesa').onclick=function(){
     var np=$('pfNP').value.trim(),c1=$('pfC1').value.trim(),c2=$('pfC2').value.trim();
     if(!np){alert('Cal indicar el nom.');return;}
     var nom=[np,c1,c2].filter(Boolean).join(' ');
     if(S.usuaris.some(function(x){return x.id!==u.id&&x.nom.toLowerCase()===nom.toLowerCase();})){alert('Ja hi ha un altre usuari amb aquest nom.');return;}
-    u.nom=nom;u.nomPila=np;u.cog1=c1;u.cog2=c2;u.nomPropi=true;desa();pintaUsuari();renderPerfil();toast('Dades desades');
+    u.nom=nom;u.nomPila=np;u.cog1=c1;u.cog2=c2;u.nomPropi=true;desa();if(NV.on)window.FB.updateDoc(window.FB.doc(NV.db,'usuaris',u.id),{nom:nom,nomPila:np,cog1:c1,cog2:c2,act:new Date().toISOString()}).catch(function(e){alert(nvError(e));});pintaUsuari();renderPerfil();toast('Dades desades');
   };
-  $('pfPin').onclick=function(){
+  if($('pfPw'))$('pfPw').onclick=function(){nvCanviPw(false);};
+  if($('pfPin'))$('pfPin').onclick=function(){
     var a0=$('pfP0').value.trim(),a=$('pfP1').value.trim(),b=$('pfP2').value.trim();
     if(hashPin(a0)!==u.pin){alert('El PIN actual no és correcte.');return;}
     if(!/^\d{4,}$/.test(a)){alert('El PIN nou ha de tenir com a mínim 4 xifres.');return;}
@@ -2356,7 +2373,7 @@ function renderPerfil(){
   bioPossible(function(ok){if(!ok||!$('pfBioC'))return;$('pfBioC').classList.remove('hidden');
     $('pfBioT').textContent=u.bio?'Activat en aquest mòbil. Podeu entrar sense escriure el PIN.':'Entreu en aquest mòbil només mirant-lo o amb l\'empremta. El PIN continua servint.';
     $('pfBio').textContent=u.bio?'Desactivar '+nomBio():'Activar '+nomBio();$('pfBio').className='btn'+(u.bio?' sec':'');
-    $('pfBio').onclick=function(){if(u.bio){delete u.bio;u.bioNo=true;desa();toast(nomBio()+' desactivat');renderPerfil();}else activaBio(u,function(){renderPerfil();});};});
+    $('pfBio').onclick=function(){if(u.bio){delete u.bio;u.bioNo=true;if(NV.on){var l=nvLocal(u.id);delete l.bio;l.bioNo=true;nvDesaLocal(u.id,l);}desa();toast(nomBio()+' desactivat');renderPerfil();}else activaBio(u,function(){renderPerfil();});};});
 }
 $('hUsr').onclick=function(e){if(e.target.closest('button'))return;if(USR)mostra('perfil');};
 Array.prototype.forEach.call(document.querySelectorAll('.llseg button'),function(b){b.onclick=function(){var v=b.getAttribute('data-ll');if(U.vista!==v)mostra(v);};});
@@ -2377,6 +2394,7 @@ function renderAjustos(){
   Array.prototype.forEach.call(document.querySelectorAll('.nomesAdmin'),function(x){x.classList.toggle('hidden',!esAdmin());});
   Array.prototype.forEach.call(document.querySelectorAll('.nomesMonitor'),function(x){x.classList.toggle('hidden',esAdmin());});
   if(esCoord()){$('aImport').classList.remove('hidden');$('aNotaMon').classList.remove('hidden');}
+  $('nvCard').classList.toggle('hidden',!NV.on);if(NV.on){nvEstat(NV.estat||'ok');$('aNotaMon').classList.add('hidden');Array.prototype.forEach.call(document.querySelectorAll('#v-aj .nomesMonitor .note, #aPaquet'),function(x){x.classList.add('hidden');});}
   if(!esAdmin()){$('aMeus').innerHTML=GV().map(function(g){return '<div class="list-item" style="cursor:default"><div class="grow"><b>'+esc(g.nom)+'</b><br><small>'+esc(g.sec||'Altres')+' · '+espGrup(g.id,false).length+' esportistes actius</small></div></div>';}).join('')||'<div class="empty">Cap grup assignat.</div>';}
   var GVid=GV().map(function(g){return g.id;});
   $('aUsuaris').innerHTML=S.usuaris.filter(function(u){return esAdmin()||(u.rol==='monitor'&&(!(u.grups||[]).length||u.grups.some(function(x){return GVid.indexOf(x)>=0;})));}).map(function(u){
@@ -2416,6 +2434,7 @@ function editaItem(tip,id){
 }
 $('aAddGrup').onclick=function(){editaItem('grup',null);};
 function fitxaUsuari(id){
+  if(NV.on)return fitxaUsuariN(id);
   var u=id?usuari(id):{nom:'',rol:'monitor',grups:[]};var nouU=!id;
   var np=u.nomPila!=null?u.nomPila:(id?u.nom:''),c1=u.cog1||'',c2=u.cog2||'';
   var h='<h2>'+(nouU?'Nou entrenador/a':'Editar usuari')+'</h2><label class="f">Nom</label><input type="text" id="uNom" value="'+esc(np)+'" autocomplete="off">'+
@@ -2570,7 +2589,7 @@ $('tNova').onclick=function(){
     if(!confirm('Segur que voleu començar la temporada '+n+'? Aquest pas no es pot desfer sense una còpia de seguretat.'))return;
     if($('tnCal').checked)Object.keys(S.cal||{}).forEach(function(g){S.cal[g].dies={};S.cal[g].nota='';});
     if($('tnDad').checked){S.sessions={};S.plans={};S.curses={};S.resultats={};}
-    if($('tnMon').checked)S.usuaris.forEach(function(u){if(u.rol!=='admin')u.grups=[];});
+    if($('tnMon').checked)S.usuaris.forEach(function(u){if(u.rol!=='admin'){u.grups=[];if(NV.on)window.FB.updateDoc(window.FB.doc(NV.db,'usuaris',u.id),{grups:[]}).catch(nvRebutjat);}});
     if($('tnEsp').checked)S.esportistes=[];
     if($('tnAny').checked)S.grups.forEach(function(g){if(g.anyDe)g.anyDe++;if(g.anyFins)g.anyFins++;});
     S.temporada={nom:n,inici:i,fi:f};desa();tancaModal();U.rDes=i;U.rFins=avui();pintaUsuari();renderMon();toast('Temporada '+n+' començada');};
@@ -2667,7 +2686,7 @@ function assignaGrup(gid){
     '<p class="small">Si canvieu els grups d\'un entrenador/a, prepareu-li un paquet nou perquè ho vegi al seu mòbil.</p><div class="btns"><button class="btn" id="mOk">Desar</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
   $('mCanc').onclick=tancaModal;
   $('mOk').onclick=function(){
-    Array.prototype.forEach.call($('modalBox').querySelectorAll('input[type=checkbox]'),function(c){var u=usuari(c.value);var i=u.grups.indexOf(gid);if(c.checked&&i<0)u.grups.push(gid);if(!c.checked&&i>=0)u.grups.splice(i,1);});
+    Array.prototype.forEach.call($('modalBox').querySelectorAll('input[type=checkbox]'),function(c){var u=usuari(c.value);var i=u.grups.indexOf(gid);if(c.checked&&i<0)u.grups.push(gid);if(!c.checked&&i>=0)u.grups.splice(i,1);if(NV.on&&((c.checked&&i<0)||(!c.checked&&i>=0)))window.FB.updateDoc(window.FB.doc(NV.db,'usuaris',u.id),{grups:u.grups}).catch(nvRebutjat);});
     desa();tancaModal();renderMon();toast('Assignació desada');
   };
 }
@@ -2782,7 +2801,7 @@ $('aFile').onchange=function(){
       '<div class="warn"><b>Substituir</b>: esborra el que hi ha en aquest dispositiu i hi posa el contingut del fitxer.</div>'+
       '<div class="btns"><button class="btn" id="mMerge">Combinar</button><button class="btn perill" id="mRepl">Substituir</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
     $('mCanc').onclick=tancaModal;
-    if(!esAdmin()){$('mRepl').remove();var w=document.querySelector('#modalBox .warn');if(w)w.remove();}
+    if(!esAdmin()||NV.on){$('mRepl').remove();var w=document.querySelector('#modalBox .warn');if(w)w.remove();}
     $('mRepl').onclick=function(){if(D.paquet){alert('Aquesta còpia ve del mòbil d\'un entrenador/a: feu servir «Combinar».');return;}if(!confirm('Segur que voleu substituir totes les dades d\'aquest dispositiu?'))return;var us=S.usuaris;S=D;if(!S.usuaris)S.usuaris=us;normalitza();desa();tancaModal();toast('Dades substituïdes');USR=usuari(USR.id);if(!USR){surt();return;}render();};
     $('mMerge').onclick=function(){var r=combina(D);desa();tancaModal();toast('Combinat: +'+r.e+' esportistes, +'+r.s+' llistes noves, '+r.m+' llistes ajuntades'+(r.u?', +'+r.u+' entrenadors/es':''));render();};
   }
@@ -2808,7 +2827,7 @@ function combina(D){
     r.m++;
   });
   // entrenadors/es donats d'alta per la coordinació: s'afegeixen; si la còpia és d'una coordinació, mana en els seus grups
-  if(potGestio()){var dc=D.paquet&&D.usuaris&&D.usuaris[0]&&D.usuaris[0].rol==='coord'?(D.usuaris[0].grups||[]).map(function(x){return mapG[x]||x;}):null;
+  if(potGestio()&&!NV.on){var dc=D.paquet&&D.usuaris&&D.usuaris[0]&&D.usuaris[0].rol==='coord'?(D.usuaris[0].grups||[]).map(function(x){return mapG[x]||x;}):null;
     (D.usuaris||[]).forEach(function(u){if(u.rol!=='monitor')return;var gsU=(u.grups||[]).map(function(x){return mapG[x]||x;});
       var ex=S.usuaris.filter(function(x){return x.id===u.id||(u.usuari&&x.usuari===u.usuari);})[0];
       if(!ex){S.usuaris.push({id:u.id,nom:u.nom,rol:'monitor',pin:u.pin,pinProvisional:u.pinProvisional!==false,pinData:u.pinData||'',usuari:u.usuari,nomPila:u.nomPila,cog1:u.cog1,cog2:u.cog2,grups:gsU});r.u=(r.u||0)+1;return;}
@@ -2842,6 +2861,7 @@ function pintaUsuari(){
   if(USR){$('hNom').textContent=USR.nom;$('hRol').textContent=nomRol(USR.rol);$('hFoto').innerHTML=fotoHTML(USR);}
 }
 function surt(){
+  if(NV.on&&NV.auth&&NV.auth.currentUser){var meB=usuari(NV.uid);NV.desbloq=false;if(!(meB&&meB.bio)){window.FB.signOut(NV.auth);carrega();}}
   if($('avisos'))$('avisos').classList.add('hidden');window._avDespres=null;
   document.body.classList.remove('dins');if($('side'))$('side').innerHTML='';
   if($('lgAv'))lgReset();
@@ -2850,7 +2870,7 @@ function surt(){
   $('lgUsuari').value='';
   $('lgPin').value='';
   var prova=S.paquet?[]:S.usuaris.filter(function(u){return u.pinData==='prova'&&u.pinProvisional;});
-  $('lgProva').classList.toggle('hidden',!prova.length||location.protocol==='https:');pintaBio();
+  $('lgProva').classList.toggle('hidden',NV.on||!prova.length||location.protocol==='https:');pintaBio();
   $('lgProva').textContent='Versió de prova · '+prova.map(function(u){return u.nom+': usuari '+u.usuari+' · PIN '+(u.id==='u-admin'?'1234':'0000');}).join(' · ');
   $('login').classList.remove('hidden');
 }
@@ -2875,14 +2895,251 @@ $('lgPin').addEventListener('focus',function(){if(Date.now()-lgErr<1500)return;v
 $('lgPin').addEventListener('blur',function(){$('lgAv').classList.remove('amaga');});
 lgReset();
 (function(){var h='';for(var i=0;i<28;i++){var z=2+Math.random()*5;h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z.toFixed(1)+'px;height:'+z.toFixed(1)+'px;opacity:'+(0.35+Math.random()*0.5).toFixed(2)+';animation-duration:'+(7+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*14).toFixed(1)+'s"></i>';}$('lgNeu').innerHTML=h;})();
-$('lgOk').onclick=function(){var d=normUsr($('lgUsuari').value);if(!d){toast('Escriviu el vostre usuari');linxEstat($('lgAv'),'no');linxDiu($('lgBub'),'Primer cal escriure l\'usuari.','El Linx');$('lgUsuari').focus();return;}var u=usuariPerNom(d);if(!u||u.pin!==hashPin($('lgPin').value.trim())){toast('Usuari o PIN incorrectes');$('lgAv').classList.remove('amaga','mira');lgErr=Date.now();linxEstat($('lgAv'),'no');linxDiu($('lgBub'),'Ups! L\'usuari o el PIN no són correctes. Torna-ho a provar.','El Linx');$('lgPin').value='';$('lgPin').focus();return;}
+$('lgOk').onclick=function(){if(NV.on){nvEntrar();return;}var d=normUsr($('lgUsuari').value);if(!d){toast('Escriviu el vostre usuari');linxEstat($('lgAv'),'no');linxDiu($('lgBub'),'Primer cal escriure l\'usuari.','El Linx');$('lgUsuari').focus();return;}var u=usuariPerNom(d);if(!u||u.pin!==hashPin($('lgPin').value.trim())){toast('Usuari o PIN incorrectes');$('lgAv').classList.remove('amaga','mira');lgErr=Date.now();linxEstat($('lgAv'),'no');linxDiu($('lgBub'),'Ups! L\'usuari o el PIN no són correctes. Torna-ho a provar.','El Linx');$('lgPin').value='';$('lgPin').focus();return;}
   if(u.actiu===false){alert('Aquest usuari està desactivat. Parleu amb l\'administració del club.');return;}
   if(S.paquet&&S.paquet.caduca&&avui()>S.paquet.caduca){alert('El paquet del club ha caducat (temporada acabada el '+dataCurta(S.paquet.caduca)+'). Demaneu-ne un de nou a l\'administració i carregueu-lo.');return;}if(u.pinProvisional){canviPin(u,function(){entra(u);});return;}entra(u);};
 $('lgUsuari').onkeydown=function(e){if(e.key==='Enter')$('lgPin').focus();};
 $('lgPin').onkeydown=function(e){if(e.key==='Enter')$('lgOk').click();};
+// ---------- NÚVOL (Firebase): usuaris i sincronització ----------
+// Si NUVOL_CFG és null, el portal funciona com sempre (dades només al dispositiu).
+// La configuració web de Firebase és pública: no hi poseu mai claus privades ni comptes de servei.
+var NV_COLS=['sessions','curses','resultats'];        // documents amb grupId (consulta per grups)
+var NV_GRUP=['plans','previstos','formularis'];       // un document per grup
+function nvId(k){return encodeURIComponent(k).replace(/\./g,'%2E');}
+function nvNet(o){return JSON.parse(JSON.stringify(o==null?null:o));}
+function nvCarregaSDK(fet){if(window.FB){fet();return;}var s=document.createElement('script');s.src='fb.js';s.onload=fet;s.onerror=function(){nvEstat('error');alert('No s\'ha pogut carregar el mòdul de sincronització. Reviseu la connexió i torneu-ho a provar.');};document.head.appendChild(s);}
+function nvEstat(e){NV.estat=e;var el=$('nvEstat');if(!el)return;
+  var t={ok:'Sincronitzat',pend:'Pendent d\'enviar',off:'Sense connexió · es desa al mòbil',error:'Error de sincronització',carrega:'Connectant…'}[e]||'';
+  el.textContent=t;el.className='nvest '+e;}
+function nvLocal(uid){try{return JSON.parse(localStorage.getItem(KEY+'-local-'+uid)||'{}');}catch(e){return {};}}
+function nvDesaLocal(uid,o){try{localStorage.setItem(KEY+'-local-'+uid,JSON.stringify(o));}catch(e){}}
+function nvInicia(){
+  nvPreparaLogin();
+  nvCarregaSDK(function(){
+    var F=window.FB;
+    NV.app=F.initializeApp(NUVOL_CFG);
+    NV.auth=F.getAuth(NV.app);
+    NV.db=F.initializeFirestore(NV.app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    if(NV.emu){F.connectAuthEmulator(NV.auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(NV.db,'127.0.0.1',8080);}
+    window.addEventListener('online',function(){nvEstat(NV.pendent?'pend':'ok');});
+    window.addEventListener('offline',function(){nvEstat('off');});
+    F.onAuthStateChanged(NV.auth,function(user){
+      if(!user){nvAtura();NV.uid=null;if(USR)surt();else{$('login').classList.remove('hidden');}return;}
+      if(NV.uid===user.uid)return;
+      NV.uid=user.uid;nvEntraUsuari(user);
+    });
+  });
+}
+function nvConfigInicial(){var ant=S;S=estatInicial();normalitza();var r=S;S=ant;return r;}
+var NV_CFG_CLAUS=['grups','tipus','temporada','playoffUrl','grupsEliminats','nivellsV','reglesV','linxAnul'];
+function nvConfigDoc(X){var o={};NV_CFG_CLAUS.forEach(function(k){if(X[k]!==undefined)o[k]=X[k];});return nvNet(o);}
+function nvAtura(){NV.unsub.forEach(function(f){try{f();}catch(e){}});NV.unsub=[];NV.remot={};NV.parts={};NV.llest=false;}
+function nvEntraUsuari(user){
+  if(NV.primer)return;NV.uid=user.uid;
+  var F=window.FB;nvEstat('carrega');
+  F.getDoc(F.doc(NV.db,'usuaris',user.uid)).then(function(sn){
+    if(!sn.exists()){alert('Aquest compte no té accés al portal. Parleu amb l\'administració del club.');F.signOut(NV.auth);return;}
+    var d=sn.data();if(d.actiu===false){alert('Aquest usuari està desactivat. Parleu amb l\'administració del club.');F.signOut(NV.auth);return;}
+    nvAtura();
+    S={versio:1,grups:[],tipus:estatInicial().tipus,esportistes:[],sessions:{},usuaris:[],cal:{},plans:{},curses:{},resultats:{},previstos:{},formularis:{},temporada:null,nivellsV:9,reglesV:1,linxAnul:1};
+    var me=nvUsuari(user.uid,d);S.usuaris=[me];
+    nvEscolta(me,function(){
+      if(d.canviPw){nvCanviPw(true,function(){F.updateDoc(F.doc(NV.db,'usuaris',user.uid),{canviPw:false}).catch(function(){});nvEntraFinal();});}else nvEntraFinal();
+    });
+  }).catch(function(e){alert(nvError(e));F.signOut(NV.auth);});
+}
+function nvEntraFinal(){var me=usuari(NV.uid);if(!me)return;if(me.bio&&!NV.desbloq){surt();return;}NV.desbloq=true;$('login').classList.add('hidden');entra(me);}
+function nvEscolta(me,llest){
+  var F=window.FB,db=NV.db,adm=me.rol==='admin',fet=false;
+  function avisa(){if(!fet&&NV.parts.config){fet=true;NV.llest=true;llest();}else if(fet)nvRedibuixa();}
+  function onErr(e){console.warn('nuvol',e&&e.code);if(e&&e.code==='permission-denied')return;nvEstat('error');}
+  function estatSnap(sn){if(sn.metadata.hasPendingWrites)nvEstat('pend');else if(sn.metadata.fromCache&&!navigator.onLine)nvEstat('off');else nvEstat('ok');}
+  NV.unsub.push(F.onSnapshot(F.doc(db,'config','club'),{includeMetadataChanges:false},function(sn){if(!sn.exists())return;var c=sn.data();NV.remot['config/club']=JSON.stringify(nvConfigDoc(c));
+    NV_CFG_CLAUS.forEach(function(k){if(c[k]!==undefined)S[k]=c[k];});NV.parts.config=1;estatSnap(sn);nvGrupsUsuari();avisa();},onErr));
+  NV.unsub.push(F.onSnapshot(F.collection(db,'usuaris'),function(sn){
+    S.usuaris=sn.docs.map(function(x){return nvUsuari(x.id,x.data());});
+    var meu=usuari(NV.uid);if(!meu&&sn.metadata.fromCache)return;if(!meu||meu.actiu===false){alert('S\'ha retirat l\'accés d\'aquest usuari.');F.signOut(NV.auth);return;}
+    if(USR&&USR.id===meu.id){var canviG=JSON.stringify(USR.grups)!==JSON.stringify(meu.grups)||USR.rol!==meu.rol;USR=meu;if(canviG){nvAturaDades();nvEscoltaDades(meu,avisa,onErr,estatSnap);}}
+    avisa();},function(e){
+      // sense permís per llistar (p. ex. desactivat): es queda només amb el propi usuari
+      onErr(e);}));
+  nvEscoltaDades(me,avisa,onErr,estatSnap);
+}
+var NV_DADES=[];
+function nvAturaDades(){NV_DADES.forEach(function(f){try{f();}catch(e){}});NV_DADES=[];}
+function nvGrupsUsuari(){}
+function nvEscoltaDades(me,avisa,onErr,estatSnap){
+  var F=window.FB,db=NV.db,adm=me.rol==='admin';
+  var gs=adm?null:(me.grups||[]).slice();
+  function trossos(a){var r=[];for(var i=0;i<a.length;i+=30)r.push(a.slice(i,i+30));return r;}
+  // col·leccions amb grupId
+  function escoltaCol(col,posa,treu){
+    var qs=adm?[F.collection(db,col)]:trossos(gs).map(function(t){return F.query(F.collection(db,col),F.where('grupId','in',t));});
+    qs.forEach(function(q){NV_DADES.push(F.onSnapshot(q,function(sn){
+      sn.docChanges().forEach(function(ch){var id=ch.doc.id,p=col+'/'+id;
+        if(ch.type==='removed'){if(sn.metadata.hasPendingWrites&&NV.remot[p]===undefined)return;delete NV.remot[p];treu(id,ch.doc.data());}
+        else{var d=ch.doc.data();NV.remot[p]=JSON.stringify(d);posa(id,d);}});
+      estatSnap(sn);avisa();},function(e){console.warn('nuvol col',col,e&&e.code);}));});
+  }
+  escoltaCol('esportistes',function(id,d){var i=S.esportistes.findIndex(function(e){return e.id===id;});var e=Object.assign({},d,{id:id});if(i>=0)S.esportistes[i]=e;else S.esportistes.push(e);},
+    function(id){S.esportistes=S.esportistes.filter(function(e){return e.id!==id;});});
+  if(!adm&&gs.length){ // esportistes que pugen a un grup propi
+    trossos(gs).forEach(function(t){NV_DADES.push(F.onSnapshot(F.query(F.collection(db,'esportistes'),F.where('puja.a','in',t)),function(sn){
+      sn.docChanges().forEach(function(ch){var id=ch.doc.id;if(ch.type==='removed')return;var d=ch.doc.data();if(S.esportistes.some(function(e){return e.id===id;}))return;NV.remot['esportistes/'+id]=JSON.stringify(d);S.esportistes.push(Object.assign({},d,{id:id}));});avisa();},onErr));});
+  }
+  NV_COLS.forEach(function(col){escoltaCol(col,function(id,d){var k=d._k||decodeURIComponent(id);var o=Object.assign({},d);delete o._k;S[col][k]=o;},function(id,d){var k=(d&&d._k)||decodeURIComponent(id);delete S[col][k];});});
+  // un document per grup: calendari, planificació, previstos i formularis
+  var grups=adm?null:gs;
+  function perGrup(col,posa){
+    if(adm){NV_DADES.push(F.onSnapshot(F.collection(db,col),function(sn){sn.docChanges().forEach(function(ch){var d=ch.doc.data(),g=d.grupId||decodeURIComponent(ch.doc.id),p=col+'/'+ch.doc.id;if(ch.type==='removed'){delete NV.remot[p];posa(g,null);}else{NV.remot[p]=JSON.stringify(d);posa(g,d);}});estatSnap(sn);avisa();},onErr));return;}
+    grups.forEach(function(g){NV_DADES.push(F.onSnapshot(F.doc(db,col,nvId(g)),function(sn){var p=col+'/'+nvId(g);if(!sn.exists()){delete NV.remot[p];posa(g,null);}else{var d=sn.data();NV.remot[p]=JSON.stringify(d);posa(g,d);}estatSnap(sn);avisa();},onErr));});
+  }
+  perGrup('cal',function(g,d){if(!d){delete S.cal[g];return;}S.cal[g]={anys:d.anys||'',nota:d.nota||'',dies:d.dies||{}};});
+  NV_GRUP.forEach(function(col){perGrup(col,function(g,d){if(!d){delete S[col][g];return;}S[col][g]=d.d||{};});});
+}
+var nvRedibuixaT=null;
+function nvRedibuixa(){if(!USR)return;clearTimeout(nvRedibuixaT);nvRedibuixaT=setTimeout(function(){
+  if(document.querySelector('#modal:not(.hidden)'))return; // no es redibuixa mentre hi ha una finestra oberta
+  pintaUsuari();if(typeof pintaSide==='function')pintaSide();render();},250);}
+// Documents que hauria de tenir el servidor segons l'estat local
+function nvDocs(){var o={},adm=esAdmin(),pot=function(g){return adm||(USR&&(USR.grups||[]).indexOf(g)>=0);};
+  if(adm)o['config/club']=nvConfigDoc(S);
+  Object.keys(S.cal||{}).forEach(function(g){if(adm||(esCoord()&&pot(g)))o['cal/'+nvId(g)]=nvNet(Object.assign({grupId:g},S.cal[g]));});
+  (S.esportistes||[]).forEach(function(e){var d=nvNet(e);delete d.id;o['esportistes/'+e.id]=d;});
+  NV_COLS.forEach(function(col){Object.keys(S[col]||{}).forEach(function(k){var d=nvNet(S[col][k]);if(!d||!d.grupId)return;d._k=k;o[col+'/'+nvId(k)]=d;});});
+  NV_GRUP.forEach(function(col){Object.keys(S[col]||{}).forEach(function(g){if(pot(g))o[col+'/'+nvId(g)]={grupId:g,d:nvNet(S[col][g])};});});
+  return o;}
+function nvPuja(){if(!NV.on||!NV.llest||!USR||!window.FB)return;clearTimeout(NV.cua);NV.cua=setTimeout(nvPujaAra,300);}
+function nvPujaAra(){var F=window.FB,db=NV.db,docs=nvDocs(),n=0;
+  Object.keys(docs).forEach(function(p){var j=JSON.stringify(docs[p]);if(NV.remot[p]===j)return;
+    // es compara amb la versió del servidor sense l'ordre de claus
+    if(NV.remot[p]&&nvIgual(JSON.parse(NV.remot[p]),docs[p])){NV.remot[p]=j;return;}
+    NV.remot[p]=j;n++;var s=p.split('/');F.setDoc(F.doc(db,s[0],s[1]),docs[p]).catch(nvRebutjat);});
+  Object.keys(NV.remot).forEach(function(p){if(docs[p]||p==='config/club')return;var s=p.split('/');if(s[0]==='config')return;
+    if(s[0]==='cal'&&!esAdmin())return;delete NV.remot[p];n++;F.deleteDoc(F.doc(db,s[0],s[1])).catch(nvRebutjat);});
+  if(n){NV.pendent++;nvEstat(navigator.onLine?'pend':'off');}
+}
+function nvIgual(a,b){if(a===b)return true;if(typeof a!=='object'||typeof b!=='object'||!a||!b)return false;if(Array.isArray(a)!==Array.isArray(b))return false;
+  var ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;return ka.every(function(k){return nvIgual(a[k],b[k]);});}
+function nvRebutjat(e){console.warn('nuvol rebutjat',e&&e.code);if(e&&e.code==='permission-denied')toast('Hi ha un canvi que no teniu permís per desar al servidor.');else nvEstat('error');}
+function nvPreparaLogin(){
+  $('lgPin').placeholder='PIN (6 xifres)';
+  $('lgPaquet').classList.add('hidden');$('lgProva').classList.add('hidden');
+  if(!$('nvLinks')){var d=document.createElement('div');d.id='nvLinks';d.className='nvlinks';
+    d.innerHTML='<span>Heu oblidat el PIN? Demaneu-ne un de nou a la coordinació o a l\'administració.</span><button type="button" id="nvPrimer">Primer accés: configurar el servidor</button>';
+    $('lgOk').parentNode.insertBefore(d,$('lgPaquet'));$('nvPrimer').onclick=nvPrimerAcces;}
+  LG_FRASES[2]='Si és el primer cop, entra amb el PIN provisional que t\'han donat.';
+  lgReset();
+}
+function nvCorreu(usr){return usr+'.'+Date.now().toString(36)+'@portal.elitcerdanya.com';}
+function pinValid(p){return /^\d{6}$/.test(p)&&!pinFeble(p);}
+function nvError(e){var c=(e&&e.code)||'';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email|no-alies/.test(c))return 'Usuari o PIN incorrectes.';
+  if(/too-many-requests/.test(c))return 'Massa intents seguits. Espereu una estona i torneu-ho a provar.';
+  if(/network-request-failed|unavailable/.test(c))return 'No hi ha connexió. Per entrar el primer cop cal internet.';
+  if(/email-already-in-use|already-exists/.test(c))return 'Aquest usuari ja existeix.';
+  if(/weak-password/.test(c))return 'El PIN ha de tenir 6 xifres.';
+  if(/permission-denied/.test(c))return 'No teniu permís per fer aquesta acció.';
+  if(/requires-recent-login/.test(c))return 'Per seguretat, torneu a entrar i repetiu-ho.';
+  return 'No s\'ha pogut completar ('+(c||(e&&e.message)||'error')+').';}
+function nvEntrar(){var F=window.FB,u=normUsr($('lgUsuari').value),p=$('lgPin').value.trim();
+  if(!F||!NV.auth){toast('Un moment, connectant…');return;}
+  if(!u||!p){toast('Escriviu l\'usuari i el PIN');return;}
+  // mateix usuari ja connectat en aquest mòbil (bloquejat): es comprova el PIN i s'entra
+  $('lgOk').disabled=true;
+  var fi=function(){$('lgOk').disabled=false;};
+  F.getDoc(F.doc(NV.db,'alies',u)).then(function(sn){if(!sn.exists())throw {code:'no-alies'};var a=sn.data();
+    var cur=NV.auth.currentUser;
+    if(cur&&cur.uid===a.uid){return F.reauthenticateWithCredential(cur,F.EmailAuthProvider.credential(a.e,p)).then(function(){fi();$('lgPin').value='';NV.desbloq=true;nvEntraFinal();});}
+    return (cur?F.signOut(NV.auth):Promise.resolve()).then(function(){NV.desbloq=true;return F.signInWithEmailAndPassword(NV.auth,a.e,p);}).then(function(){fi();$('lgPin').value='';});})
+  .catch(function(e){fi();toast(nvError(e));lgErr=Date.now();linxEstat($('lgAv'),'no');linxDiu($('lgBub'),nvError(e),'El Linx');});}
+// Primer accés: crea el primer administrador i puja la configuració inicial (grups, tipus, temporada i calendaris). Cap dada d'esportistes.
+function nvPrimerAcces(){
+  obreModal('<h2>Configurar el servidor</h2><p class="small" style="line-height:1.45">Només es fa una vegada, quan el servidor és buit. Es crea l\'usuari d\'administració i s\'hi carreguen els grups, els tipus de sessió, la temporada i els calendaris. No s\'hi puja cap esportista.</p>'+
+    '<label class="f">Nom</label><input type="text" id="pNom" autocomplete="off"><div class="row"><div><label class="f">Primer cognom</label><input type="text" id="pC1"></div><div><label class="f">Segon cognom</label><input type="text" id="pC2"></div></div>'+
+    '<label class="f">Usuari per entrar</label><input type="text" id="pUsr" autocapitalize="none" autocomplete="off"><label class="f">PIN (6 xifres)</label><input type="password" id="pPw" inputmode="numeric" autocomplete="new-password"><label class="f">Repetiu el PIN</label><input type="password" id="pPw2" inputmode="numeric" autocomplete="new-password">'+
+    '<div class="btns"><button class="btn" id="mOk">Configurar</button><button class="btn sec" id="mCanc">Cancel·lar</button></div>');
+  var tocat=false;$('pUsr').oninput=function(){tocat=true;};$('pNom').oninput=$('pC1').oninput=$('pC2').oninput=function(){if(!tocat)$('pUsr').value=proposaUsuari($('pNom').value,$('pC1').value,$('pC2').value);};
+  $('mCanc').onclick=tancaModal;
+  $('mOk').onclick=function(){var F=window.FB,np=$('pNom').value.trim(),c1=$('pC1').value.trim(),c2=$('pC2').value.trim(),usr=normUsr($('pUsr').value),pw=$('pPw').value.trim();
+    if(!np||!usr){alert('Cal el nom i l\'usuari.');return;}if(!pinValid(pw)){alert('El PIN ha de tenir 6 xifres i no pot ser una combinació fàcil (000000, 123456…).');return;}if(pw!==$('pPw2').value.trim()){alert('Els PIN no coincideixen.');return;}
+    $('mOk').disabled=true;NV.primer=true;var mail=nvCorreu(usr);
+    F.createUserWithEmailAndPassword(NV.auth,mail,pw).then(function(cr){
+      var uid=cr.user.uid,b=F.writeBatch(NV.db),S0=nvConfigInicial();
+      b.set(F.doc(NV.db,'usuaris',uid),{nom:[np,c1,c2].filter(Boolean).join(' '),nomPila:np,cog1:c1,cog2:c2,usuari:usr,rol:'admin',grups:[],actiu:true,act:new Date().toISOString()});
+      b.set(F.doc(NV.db,'alies',usr),{e:mail,uid:uid});
+      b.set(F.doc(NV.db,'config','club'),nvConfigDoc(S0));
+      return b.commit().then(function(){var b2=F.writeBatch(NV.db);Object.keys(S0.cal||{}).forEach(function(g){b2.set(F.doc(NV.db,'cal',nvId(g)),nvNet(Object.assign({grupId:g},S0.cal[g])));});return b2.commit();})
+        .then(function(){NV.primer=false;NV.desbloq=true;tancaModal();toast('Servidor configurat');nvEntraUsuari(cr.user);})
+        .catch(function(e){NV.primer=false;cr.user.delete().catch(function(){});alert(/permission/.test(e.code||'')?'El servidor ja està configurat. Entreu amb el vostre usuari o demaneu-ne un a l\'administració.':nvError(e));$('mOk').disabled=false;});
+    }).catch(function(e){NV.primer=false;$('mOk').disabled=false;alert(nvError(e));});};
+}
+function nvUsuari(uid,d){var l=nvLocal(uid);var u={id:uid,nom:d.nom||'',nomPila:d.nomPila||'',cog1:d.cog1||'',cog2:d.cog2||'',usuari:d.usuari||'',rol:d.rol||'monitor',grups:d.grups||[],actiu:d.actiu!==false,canviPw:!!d.canviPw};if(l.foto)u.foto=l.foto;if(l.bio)u.bio=l.bio;if(l.bioNo)u.bioNo=true;return u;}
+function nvCanviPw(obligat,fet){
+  obreModal('<h2>'+(obligat?'Creeu el vostre PIN':'Canviar el PIN')+'</h2>'+(obligat?'<p class="small" style="line-height:1.45">Heu entrat amb un PIN provisional. Ara cal que en creeu un de propi que només sabreu vosaltres.</p>':'<label class="f">PIN actual</label><input type="password" id="cw0" inputmode="numeric" autocomplete="current-password">')+
+    '<label class="f">PIN nou (6 xifres)</label><input type="password" id="cw1" inputmode="numeric" autocomplete="new-password"><label class="f">Repetiu-lo</label><input type="password" id="cw2" inputmode="numeric" autocomplete="new-password">'+
+    '<p class="small">No es poden fer servir combinacions fàcils com 000000 o 123456.</p><div class="btns"><button class="btn" id="mOk">Desar</button>'+(obligat?'':'<button class="btn sec" id="mCanc">Cancel·lar</button>')+'</div>');
+  if($('mCanc'))$('mCanc').onclick=tancaModal;
+  $('mOk').onclick=function(){var F=window.FB,u=NV.auth.currentUser,a=$('cw1').value.trim(),b=$('cw2').value.trim();
+    if(!pinValid(a)){alert('El PIN ha de tenir 6 xifres i no pot ser una combinació fàcil.');return;}if(a!==b){alert('Els PIN no coincideixen.');return;}
+    $('mOk').disabled=true;
+    var p=obligat?Promise.resolve():F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,$('cw0').value.trim()));
+    p.then(function(){return F.updatePassword(u,a);}).then(function(){tancaModal();toast('PIN desat');if(fet)fet();})
+      .catch(function(e){$('mOk').disabled=false;alert(/invalid-credential|wrong-password/.test(e.code||'')?'El PIN actual no és correcte.':nvError(e));});};
+}
+// crea un compte d'accés (sense tancar la sessió de qui el crea) i retorna {uid, e}
+function nvNouCompte(usr,pin){var F=window.FB,app2=F.initializeApp(NUVOL_CFG,'alta'+Date.now()),a2=F.getAuth(app2),mail=nvCorreu(usr);
+  if(NV.emu)F.connectAuthEmulator(a2,'http://127.0.0.1:9099',{disableWarnings:true});
+  return F.createUserWithEmailAndPassword(a2,mail,pin).then(function(cr){var r={uid:cr.user.uid,e:mail};return F.signOut(a2).then(function(){F.deleteApp(app2);return r;});},function(e){F.deleteApp(app2).catch(function(){});throw e;});}
+// Alta i edició d'usuaris al servidor (administració i coordinació)
+function fitxaUsuariN(id){
+  var F=window.FB,u=id?usuari(id):{nom:'',rol:'monitor',grups:[]},nouU=!id;
+  var h='<h2>'+(nouU?'Nou usuari':'Editar usuari')+'</h2><label class="f">Nom</label><input type="text" id="uNom" value="'+esc(u.nomPila||(id?u.nom:''))+'" autocomplete="off">'+
+    '<div class="row"><div><label class="f">Primer cognom</label><input type="text" id="uC1" value="'+esc(u.cog1||'')+'" autocomplete="off"></div><div><label class="f">Segon cognom</label><input type="text" id="uC2" value="'+esc(u.cog2||'')+'" autocomplete="off"></div></div>'+
+    '<label class="f">Usuari per entrar</label>'+(nouU?'<input type="text" id="uUsr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p class="small" style="margin:2px 0 0">Es proposa sol: inicial del nom + primer cognom + inicial del segon cognom.</p>':'<div class="pf-usr">'+esc(u.usuari||'')+'</div>')+
+    '<label class="f">Rol</label><select id="uRol"><option value="monitor">Entrenador/a (només els grups assignats)</option><option value="coord">Coordinació (els grups que coordina i tots els apartats, sense Playoff)</option><option value="admin">Administració (tot)</option></select>'+
+    (nouU?'<label class="f">PIN provisional (6 xifres)</label><input type="text" id="uPw" inputmode="numeric" autocomplete="off"><p class="small" style="margin:2px 0 0">Doneu-lo a la persona per un canal privat. En el primer accés n\'haurà de crear un de propi.</p>':'')+
+    (id&&id!==USR.id?'<label class="chk" style="margin-top:10px"><input type="checkbox" id="uActiu"'+(u.actiu===false?'':' checked')+'> Accés actiu (desmarqueu-ho per bloquejar-lo sense esborrar-lo)</label>':'')+
+    '<div id="uGrupsW"><label class="f">Grups assignats</label>';
+  SECCIONS.concat(['Altres']).forEach(function(sec){var gs=GV().filter(function(g){return (g.sec||'Altres')===sec;});if(!gs.length)return;
+    h+='<div class="small" style="margin-top:8px;font-weight:bold">'+esc(sec)+'</div>'+gs.map(function(g){return '<label class="chk"><input type="checkbox" value="'+esc(g.id)+'"'+((u.grups||[]).indexOf(g.id)>=0?' checked':'')+'> '+esc(g.nom)+'</label>';}).join('');});
+  h+='</div><div class="btns"><button class="btn" id="mOk">Desar</button><button class="btn sec" id="mCanc">Cancel·lar</button>'+(id&&id!==USR.id&&esAdmin()?'<button class="btn perill" id="mDel">Eliminar</button>':'')+'</div>'+
+    (id&&id!==USR.id?'<h3>PIN oblidat</h3><p class="small">Doneu-li un PIN provisional nou. En el proper accés n\'haurà de crear un de propi.</p><div class="row"><div><input type="text" id="uPwN" inputmode="numeric" placeholder="PIN provisional (6 xifres)" autocomplete="off"></div><div><button class="btn sec" id="uReset" type="button">Donar el PIN nou</button></div></div>':'');
+  obreModal(h);
+  $('uRol').value=u.rol;
+  if(!esAdmin()){$('uRol').value='monitor';$('uRol').disabled=true;}
+  if(id===USR.id)$('uRol').disabled=true;
+  if(nouU){var tocat=false;$('uUsr').oninput=function(){tocat=true;};$('uNom').oninput=$('uC1').oninput=$('uC2').oninput=function(){if(!tocat)$('uUsr').value=proposaUsuari($('uNom').value,$('uC1').value,$('uC2').value);};}
+  function vis(){$('uGrupsW').classList.toggle('hidden',$('uRol').value==='admin');}vis();$('uRol').onchange=vis;
+  $('mCanc').onclick=tancaModal;
+  if($('uReset'))$('uReset').onclick=function(){var pin=$('uPwN').value.trim();if(!pinValid(pin)){alert('El PIN provisional ha de tenir 6 xifres i no pot ser una combinació fàcil.');return;}
+    $('uReset').disabled=true;
+    F.getDoc(F.doc(NV.db,'usuaris',id)).then(function(sn){var d=sn.data();return nvNouCompte(u.usuari,pin).then(function(r){
+      var b=F.writeBatch(NV.db);d.canviPw=true;d.act=new Date().toISOString();b.set(F.doc(NV.db,'usuaris',r.uid),d);b.set(F.doc(NV.db,'alies',u.usuari),{e:r.e,uid:r.uid});b.delete(F.doc(NV.db,'usuaris',id));return b.commit();});})
+    .then(function(){tancaModal();toast('PIN provisional nou desat. Doneu-lo a '+u.nom);}).catch(function(e){$('uReset').disabled=false;alert(nvError(e));});};
+  if($('mDel'))$('mDel').onclick=function(){if(!confirm('Voleu eliminar l\'accés de «'+u.nom+'»? Les llistes que ha passat es conserven.'))return;
+    var b=F.writeBatch(NV.db);b.delete(F.doc(NV.db,'usuaris',id));if(u.usuari)b.delete(F.doc(NV.db,'alies',u.usuari));b.commit().then(function(){tancaModal();toast('Usuari eliminat');}).catch(function(e){alert(nvError(e));});};
+  $('mOk').onclick=function(){
+    var np=$('uNom').value.trim(),c1=$('uC1').value.trim(),c2=$('uC2').value.trim();if(!np){alert('Cal indicar el nom.');return;}
+    var rol=esAdmin()?$('uRol').value:'monitor',GVf=GV().map(function(g){return g.id;});
+    var grups=rol==='admin'?[]:(u.grups||[]).filter(function(x){return GVf.indexOf(x)<0;}).concat(Array.prototype.map.call($('uGrupsW').querySelectorAll('input:checked'),function(c){return c.value;}));
+    var dades={nom:[np,c1,c2].filter(Boolean).join(' '),nomPila:np,cog1:c1,cog2:c2,rol:rol,grups:grups,act:new Date().toISOString()};
+    if($('uActiu'))dades.actiu=$('uActiu').checked;
+    if(!nouU){$('mOk').disabled=true;F.updateDoc(F.doc(NV.db,'usuaris',id),dades).then(function(){tancaModal();toast('Usuari actualitzat');}).catch(function(e){$('mOk').disabled=false;alert(nvError(e));});return;}
+    var usr=normUsr($('uUsr').value),pin=$('uPw').value.trim();
+    if(!usr){alert('Cal indicar l\'usuari per entrar.');return;}
+    if(usuariPerNom(usr)){alert('L\'usuari «'+usr+'» ja existeix. Proveu «'+proposaUsuari(np,c1,c2)+'».');return;}
+    if(!pinValid(pin)){alert('El PIN provisional ha de tenir 6 xifres i no pot ser una combinació fàcil (000000, 123456…).');return;}
+    $('mOk').disabled=true;
+    F.getDoc(F.doc(NV.db,'alies',usr)).then(function(sn){if(sn.exists())throw {code:'already-exists'};return nvNouCompte(usr,pin);})
+      .then(function(r){dades.usuari=usr;dades.actiu=true;dades.canviPw=true;dades.creat=dades.act;var b=F.writeBatch(NV.db);b.set(F.doc(NV.db,'usuaris',r.uid),dades);b.set(F.doc(NV.db,'alies',usr),{e:r.e,uid:r.uid});return b.commit();})
+      .then(function(){tancaModal();toast('Usuari creat · '+usr);})
+      .catch(function(e){$('mOk').disabled=false;alert(nvError(e));});
+  };
+}
 $('hSortir').onclick=surt;
 $('hAj').onclick=function(){mostra('aj');};
-(function(){var id=null;try{id=localStorage.getItem(KEY+'-usuari');}catch(e){}var u=id&&usuari(id);if(u)entra(u);else surt();})();
+if(NV.on){surt();nvInicia();}else(function(){var id=null;try{id=localStorage.getItem(KEY+'-usuari');}catch(e){}var u=id&&usuari(id);if(u)entra(u);else surt();})();
 if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist();}catch(e){}}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(function(){});

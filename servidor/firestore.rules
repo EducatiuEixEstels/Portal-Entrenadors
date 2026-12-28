@@ -1,0 +1,68 @@
+rules_version = '2';
+// Portal d'entrenadors ELIT Cerdanya · normes d'accés (enganxar a Firestore → Regles)
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signat() { return request.auth != null; }
+    function docMeu() { return /databases/$(db)/documents/usuaris/$(request.auth.uid); }
+    function jo() { return get(docMeu()).data; }
+    function actiu() { return signat() && exists(docMeu()) && jo().actiu != false; }
+    function admin() { return actiu() && jo().rol == 'admin'; }
+    function coord() { return actiu() && jo().rol == 'coord'; }
+    function teGrup(g) { return admin() || (actiu() && g in jo().grups); }
+    function nou() { return request.resource.data; }
+    function vell() { return resource.data; }
+
+    // Configuració general (grups, tipus de sessió, temporada)
+    match /config/{d} {
+      allow read: if actiu();
+      allow write: if admin();
+      // primer accés: qui crea el primer administrador crea també la configuració
+      allow create: if signat() && d == 'club' && !exists(/databases/$(db)/documents/config/club)
+        && getAfter(docMeu()).data.rol == 'admin';
+    }
+    // Usuaris (sense contrasenyes: les guarda Firebase Authentication)
+    match /usuaris/{uid} {
+      allow read: if actiu() || (signat() && request.auth.uid == uid);
+      allow create: if admin()
+        || (coord() && nou().rol == 'monitor' && nou().grups.toSet().hasOnly(jo().grups.toSet()))
+        || (signat() && request.auth.uid == uid && nou().rol == 'admin' && !exists(/databases/$(db)/documents/config/club));
+      allow update: if admin()
+        || (coord() && vell().rol == 'monitor' && nou().rol == 'monitor'
+            && nou().grups.toSet().difference(jo().grups.toSet()) == vell().grups.toSet().difference(jo().grups.toSet()))
+        || (signat() && request.auth.uid == uid && nou().diff(vell()).affectedKeys().hasOnly(['canviPw','nomPila','cog1','cog2','nom','act']));
+      allow delete: if admin() || (coord() && vell().rol == 'monitor' && vell().grups.toSet().hasOnly(jo().grups.toSet()));
+    }
+    // Àlies: usuari d'entrada → compte intern (es pot consultar abans d'entrar, però no llistar)
+    match /alies/{u} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if admin()
+        || (coord() && getAfter(/databases/$(db)/documents/usuaris/$(request.resource.data.uid)).data.rol == 'monitor')
+        || (signat() && request.resource.data.uid == request.auth.uid && !exists(/databases/$(db)/documents/config/club));
+      allow update: if admin()
+        || (coord() && get(/databases/$(db)/documents/usuaris/$(resource.data.uid)).data.rol == 'monitor'
+            && getAfter(/databases/$(db)/documents/usuaris/$(request.resource.data.uid)).data.rol == 'monitor');
+      allow delete: if admin();
+    }
+    // Calendari de cada grup
+    match /cal/{g} {
+      allow read: if teGrup(g);
+      allow write: if admin() || (coord() && g in jo().grups);
+    }
+    // Esportistes: es veuen si són d'un grup propi (o hi pugen)
+    match /esportistes/{id} {
+      allow read: if teGrup(vell().grupId) || (vell().get('puja', null) != null && teGrup(vell().puja.a));
+      allow create: if teGrup(nou().grupId);
+      allow update: if teGrup(vell().grupId) && (teGrup(nou().grupId) || (vell().get('puja', null) != null && nou().grupId == vell().puja.a));
+      allow delete: if teGrup(vell().grupId) && (admin() || coord());
+    }
+    // Llistes, planificació, curses, resultats, previstos i formularis: sempre amb grupId
+    match /{col}/{id} {
+      allow read: if col in ['sessions','plans','curses','resultats','previstos','formularis']
+        && ((resource == null && teGrup(id)) || (resource != null && teGrup(vell().grupId)));
+      allow create: if col in ['sessions','plans','curses','resultats','previstos','formularis'] && teGrup(nou().grupId);
+      allow update: if col in ['sessions','plans','curses','resultats','previstos','formularis'] && teGrup(vell().grupId) && teGrup(nou().grupId);
+      allow delete: if col in ['sessions','plans','curses','resultats','previstos','formularis'] && teGrup(vell().grupId);
+    }
+  }
+}
