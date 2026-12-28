@@ -907,7 +907,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v7.1</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v7.2</p>
   </section>
 </main>
 
@@ -1035,7 +1035,7 @@ function grupV(id){return GV().some(function(g){return g.id===id;})?grup(id):nul
 function primerV(){var v=GV();return v.length?v[0].id:null;}
 // Nivells de progressió lúdica (Projecte esportiu lúdic 2026-27, apartat 4) i nivells possibles per grup d'edat (proposta pendent de validar).
 var NIVELLS={1:'Pollet',2:'Ósset',3:'Floc de Neu',4:'Linx 1r',5:'Linx 2n',6:'Linx 3r',7:'Linx d\'Or'};
-var NIV_EDAT=[['l-minis46',[1,2,3]],['l-minis8',[2,3,4]],['l-u1012',[3,4,5,6]],['l-u1418',[4,5,6,7]],['l-flex',[1,2,3,4,5,6,7]]];
+var NIV_EDAT=[['l-u1012',[3,4,5,6]],['l-u1418',[4,5,6,7]],['l-flex',[1,2,3,4,5,6,7]]];
 function afegeixNivells(){
   NIV_EDAT.forEach(function(x){var p=grup(x[0]);if(!p)return;var pos=S.grups.indexOf(p),ant=null;
     x[1].forEach(function(n){var id=x[0]+'-n'+n;if((S.grupsEliminats||[]).indexOf(id)>=0)return;var g=grup(id);
@@ -1043,6 +1043,22 @@ function afegeixNivells(){
         if(S.cal&&S.cal[p.id]){var c=JSON.parse(JSON.stringify(S.cal[p.id]));c.nota=(c.nota?c.nota+' ':'')+'Nivell '+n+' · '+NIVELLS[n]+'.';S.cal[id]=c;}}
       else pos=S.grups.indexOf(g);
       if(ant&&!ant.sup)ant.sup=id;ant=g;});});
+}
+// Grups reals de Minis 2026-27 (llista del club, 28/12/2026): un sol bloc per a U4-U6 i U8, ordenat per nivell.
+var MINIS_GRUPS=[['l-minis-1a','Minis 1A · Pollets 1',1],['l-minis-1b','Minis 1B · Pollets 2',1],['l-minis-2a','Minis 2A · Ósset 1',2],['l-minis-2b','Minis 2B · Ósset 2',2],
+  ['l-minis-3a','Minis 3A · Floc de Neu 1',3],['l-minis-3b','Minis 3B · Floc de Neu 2',3],['l-minis-3c','Minis 3C · Floc de Neu 3',3],['l-minis-3d','Minis 3D · Floc de Neu 4',3]];
+function grupsMinis(){
+  // treu els subgrups de Minis proposats a la v7.1 si no s'han fet servir
+  S.grups.filter(function(g){return /^l-minis(46|8)-n\d$/.test(g.id);}).forEach(function(g){
+    var usat=S.esportistes.some(function(e){return e.grupId===g.id||(e.puja&&e.puja.a===g.id);})||Object.keys(S.sessions).some(function(k){return S.sessions[k].grupId===g.id;})||S.usuaris.some(function(u){return (u.grups||[]).indexOf(g.id)>=0;});
+    if(usat)return;S.grups.splice(S.grups.indexOf(g),1);if(S.cal)delete S.cal[g.id];});
+  S.grups.forEach(function(g){if(g.sup&&!grup(g.sup))delete g.sup;});
+  var p=grup('l-minis8')||grup('l-minis46');if(!p)return;var pos=S.grups.indexOf(p),ant=null;
+  MINIS_GRUPS.forEach(function(x){if((S.grupsEliminats||[]).indexOf(x[0])>=0)return;var g=grup(x[0]);
+    if(!g){g={id:x[0],nom:x[1],sec:'Lúdic',niv:x[2],pare:'l-minis46'};S.grups.splice(++pos,0,g);
+      var cp=S.cal&&(S.cal['l-minis46']||S.cal['l-minis8']);if(cp){var c=JSON.parse(JSON.stringify(cp));c.anys='2019-2024';c.nota=(c.nota?c.nota+' ':'')+'Nivell '+x[2]+' · '+NIVELLS[x[2]]+'.';S.cal[x[0]]=c;}}
+    else pos=S.grups.indexOf(g);
+    if(ant&&!ant.sup)ant.sup=x[0];ant=g;});
 }
 function normalitza(){
   (S.usuaris||[]).forEach(function(u){if(u.pinData==null&&((u.id==='u-admin'&&u.pin===hashPin('1234'))||(u.id==='u-prova'&&u.pin===hashPin('0000')))){u.pinData='prova';u.pinProvisional=true;}delete u.dniHash;delete u.dniPista;if(!u.usuari){if(u.id==='u-admin')u.usuari='admin';else if(u.id==='u-prova'){u.usuari='mprova';u.nomPila='Monitor';u.cog1='Prova';}else{var w=u.nom.split(/\s+/);u.usuari=proposaUsuari(w[0],w[1]||'',w[2]||'',u.id)||('usuari'+(S.usuaris.indexOf(u)+1));}}});
@@ -1057,6 +1073,7 @@ function normalitza(){
   if(!S.temporada)S.temporada={nom:'2026-27',inici:INICI_TEMPORADA,fi:'2027-04-30'};
   if(!S.linxAnul){Object.keys(S.cal||{}).forEach(function(g){var d=S.cal[g].dies&&S.cal[g].dies['2026-12-28'];if(d&&d.t==='C'&&/Linx de Neu/.test(d.n||'')&&!d.anul){d.n='Linx de Neu (cursa del club) · ANUL·LADA';d.i='Es mirarà de fer més endavant. Us informarem de la nova data.';d.anul=true;}});S.linxAnul=1;}
   if(!S.nivellsV){afegeixNivells();S.nivellsV=1;}
+  if(S.nivellsV<2){grupsMinis();S.nivellsV=2;}
   if(!S.reglesV){S.grups.forEach(function(g){var d=REGLES_DEF[g.id];if(d&&g.servei==null){g.servei=d[0];g.anyDe=d[1];g.anyFins=d[2];}});S.reglesV=1;}
 }
 // Regles d'assignació per defecte (temporada 2026-27): servei contractat + anys de naixement.
@@ -2579,7 +2596,7 @@ function renderMon(){
 function renderRegles(){
   var h='<table class="regles"><thead><tr><th>Grup</th><th>Servei</th><th>Nascuts</th><th class="n">Esp.</th></tr></thead><tbody>';
   GV().forEach(function(g){var n=S.esportistes.filter(function(e){return e.grupId===g.id&&!e.baixa;}).length;
-    h+='<tr data-id="'+esc(g.id)+'"><td><b>'+esc(g.nom)+'</b></td><td>'+(g.servei?esc(g.servei):g.niv?'<span class="small">Nivell '+g.niv+' · des de '+esc((grup(g.pare)||{}).nom||'')+'</span>':'<span style="color:#E37400">Sense regla</span>')+'</td><td>'+esc(g.servei?textAnys(g):'–')+'</td><td class="n">'+n+'</td></tr>';});
+    h+='<tr data-id="'+esc(g.id)+'"><td><b>'+esc(g.nom)+'</b></td><td>'+(g.servei?esc(g.servei):g.niv?'<span class="small">Nivell '+g.niv+' · des de '+esc(/^l-minis-/.test(g.id)?'Minis U4-U6 i U8':(grup(g.pare)||{}).nom||'')+'</span>':'<span style="color:#E37400">Sense regla</span>')+'</td><td>'+esc(g.servei?textAnys(g):'–')+'</td><td class="n">'+n+'</td></tr>';});
   h+='</tbody></table>';
   $('rRegles').innerHTML=h;
   Array.prototype.forEach.call($('rRegles').querySelectorAll('tr[data-id]'),function(r){r.onclick=function(){editaItem('grup',r.getAttribute('data-id'));};});
