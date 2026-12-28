@@ -916,7 +916,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.4</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v8.5</p>
   </section>
 </main>
 
@@ -2414,6 +2414,19 @@ function renderAjustos(){
   var ult=localStorage.getItem(KEY+'-ultimacopia');
   $('aInfo').innerHTML=S.esportistes.length+' esportistes · '+nS+' llistes passades.<br>Última còpia de seguretat: '+(ult?new Date(ult).toLocaleString('ca-ES',{dateStyle:'short',timeStyle:'short'}):'<b style="color:#D0021B">mai</b>');
 }
+// Passa esportistes, llistes, previsions i assignacions d'un grup a un altre i elimina el primer.
+function fusionaGrup(de,a){var ara=new Date().toISOString();
+  S.esportistes.forEach(function(e){if(e.grupId===de){e.grupId=a;e.mou=ara;}if(e.puja){if(e.puja.de===de)e.puja.de=a;if(e.puja.a===de)e.puja.a=a;if(e.puja.de===e.puja.a)delete e.puja;}});
+  Object.keys(S.sessions).forEach(function(k){var s=S.sessions[k];if(s.grupId!==de)return;var nk=claveSessio(s.data,a,s.tipusId),ex=S.sessions[nk];delete S.sessions[k];
+    if(!ex){s.grupId=a;S.sessions[nk]=s;return;}
+    (s.llista||[]).forEach(function(x){if(ex.llista.indexOf(x)<0)ex.llista.push(x);});Object.keys(s.marques||{}).forEach(function(x){ex.marques[x]=s.marques[x];});Object.keys(s.obs||{}).forEach(function(x){if(!ex.obs)ex.obs={};ex.obs[x]=s.obs[x];});if(s.nota&&!ex.nota)ex.nota=s.nota;ex.actualitzat=ara;});
+  ['plans','previstos'].forEach(function(c){var o=S[c];if(!o||!o[de])return;if(!o[a])o[a]={};Object.keys(o[de]).forEach(function(iso){if(!o[a][iso])o[a][iso]=o[de][iso];});delete o[de];});
+  if(S.formularis&&S.formularis[de]){if(!S.formularis[a])S.formularis[a]=S.formularis[de];delete S.formularis[de];}
+  Object.keys(S.curses||{}).forEach(function(k){if(S.curses[k].grupId===de)S.curses[k].grupId=a;});Object.keys(S.resultats||{}).forEach(function(k){if(S.resultats[k].grupId===de)S.resultats[k].grupId=a;});
+  S.usuaris.forEach(function(u){if((u.grups||[]).indexOf(de)<0)return;u.grups=u.grups.filter(function(x){return x!==de;});if(u.grups.indexOf(a)<0)u.grups.push(a);if(NV.on&&esAdmin())window.FB.updateDoc(window.FB.doc(NV.db,'usuaris',u.id),{grups:u.grups}).catch(nvRebutjat);});
+  S.grups.forEach(function(g){if(g.sup===de)g.sup=(g.id===a?'':a);});
+  S.grups=S.grups.filter(function(g){return g.id!==de;});S.grupsEliminats=(S.grupsEliminats||[]).concat([de]);if(S.cal)delete S.cal[de];
+}
 function editaItem(tip,id){
   var arr=tip==='grup'?S.grups:S.tipus;var it=id?(tip==='grup'?grup(id):tipus(id)):{nom:''};
   var titol=tip==='grup'?(id?'Editar grup':'Nou grup'):(id?'Editar tipus de sessió':'Nou tipus de sessió');
@@ -2422,6 +2435,12 @@ function editaItem(tip,id){
   '<label class="f">Servei que contracta la família</label><input type="text" id="mServ" list="llServ" value="'+esc(it.servei||'')+'" placeholder="Competició, Lúdic, Flexible…"><datalist id="llServ">'+serveisClub().map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist>'+
   '<div class="row"><div><label class="f">Nascuts des de</label><input type="number" inputmode="numeric" id="mAD" value="'+esc(it.anyDe||'')+'" placeholder="(sense límit)"></div><div><label class="f">fins a</label><input type="number" inputmode="numeric" id="mAF" value="'+esc(it.anyFins||'')+'" placeholder="(sense límit)"></div></div>':'')+'<div class="btns"><button class="btn" id="mOk">Desar</button><button class="btn sec" id="mCanc">Cancel·lar</button>'+(id?'<button class="btn perill" id="mDel">Eliminar</button>':'')+'</div>');
   if(tip==='grup'){var sw=document.createElement('div');sw.innerHTML='<label class="f">Grup superior (per pujar de nivell des de la llista)</label><select id="mSup"><option value="">— Cap —</option>'+S.grups.filter(function(g){return g.id!==id;}).map(function(g){return '<option value="'+esc(g.id)+'"'+(it.sup===g.id?' selected':'')+'>'+esc(g.nom)+'</option>';}).join('')+'</select><p class="small" style="margin:4px 0 0">Si en trieu un, a passar llista sortirà una fletxa per pujar l\'esportista a aquest grup a partir de l\'endemà.</p>';var bt=$('modalBox').querySelector('h3');bt.parentNode.insertBefore(sw,bt);}
+  if(tip==='grup'&&id){var fw=document.createElement('div');var nE=S.esportistes.filter(function(e){return e.grupId===id;}).length,nL=Object.keys(S.sessions).filter(function(k){return S.sessions[k].grupId===id;}).length;
+    fw.innerHTML='<h3>Passar-ho tot a un altre grup</h3><p class="small" style="margin-top:-4px">Mou els '+nE+' esportistes i les '+nL+' llistes d\'aquest grup al grup que trieu i elimina aquest grup. Serveix quan dos grups són el mateix.</p><select id="mFusA"><option value="">— Trieu el grup —</option>'+S.grups.filter(function(g){return g.id!==id;}).map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.nom)+'</option>';}).join('')+'</select><div class="btns"><button class="btn sec" id="mFus">Passar-ho tot</button></div>';
+    var bt=$('mOk').parentNode;bt.parentNode.insertBefore(fw,bt.nextSibling);
+    $('mFus').onclick=function(){var a=$('mFusA').value;if(!a)return;var ga=grup(a);
+      if(!confirm('Es passaran '+nE+' esportistes i '+nL+' llistes de «'+it.nom+'» a «'+ga.nom+'» i s\'eliminarà «'+it.nom+'». Voleu continuar?'))return;
+      fusionaGrup(id,a);desa();tancaModal();pintaUsuari();renderAjustos();toast('Fet: ara tot és a «'+ga.nom+'»');};}
   $('mCanc').onclick=tancaModal;
   $('mOk').onclick=function(){var n=$('mNom').value.trim();if(!n)return;
     if(tip==='grup'){var g=id?it:{id:uid()};g.nom=n;g.sec=$('mSec').value;if(!id)S.grups.push(g);if(!S.cal)S.cal={};if(!S.cal[g.id])S.cal[g.id]={anys:'',nota:'',dies:{}};S.cal[g.id].anys=$('mAnys').value.trim();g.servei=$('mServ').value.trim();g.anyDe=parseInt($('mAD').value,10)||null;g.anyFins=parseInt($('mAF').value,10)||null;g.sup=$('mSup').value||'';}
@@ -2430,7 +2449,7 @@ function editaItem(tip,id){
   if(id)$('mDel').onclick=function(){
     var usat=Object.keys(S.sessions).some(function(k){return tip==='grup'?S.sessions[k].grupId===id:S.sessions[k].tipusId===id;});
     var teEsp=tip==='grup'&&S.esportistes.some(function(e){return e.grupId===id;});
-    if(usat||teEsp){alert('No es pot eliminar: '+(teEsp?'té esportistes assignats':'hi ha llistes passades amb aquest '+(tip==='grup'?'grup':'tipus'))+'. Podeu canviar-ne el nom.');return;}
+    if(usat||teEsp){alert('No es pot eliminar: '+(teEsp?'té esportistes assignats':'hi ha llistes passades amb aquest '+(tip==='grup'?'grup':'tipus'))+'.'+(tip==='grup'?' Feu servir «Passar-ho tot a un altre grup».':' Podeu canviar-ne el nom.'));return;}
     if(!confirm('Voleu eliminar «'+it.nom+'»?'))return;
     if(tip==='grup'){S.grups=S.grups.filter(function(g){return g.id!==id;});S.grupsEliminats=(S.grupsEliminats||[]).concat([id]);if(S.cal)delete S.cal[id];S.usuaris.forEach(function(u){u.grups=u.grups.filter(function(x){return x!==id;});});}else S.tipus=S.tipus.filter(function(t){return t.id!==id;});
     desa();tancaModal();renderAjustos();
