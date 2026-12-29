@@ -501,6 +501,18 @@ body.dins header{display:none}
 .xips:has(div:only-child) .ll{grid-column:1/-1}
 .prot{margin-top:8px;background:#D0021B;color:#fff;font-weight:900;border-radius:14px;padding:9px 12px;text-align:center;position:relative;z-index:1}
 .tiles.senar .tile:last-child{grid-column:1/-1;min-height:0}
+.blocs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.bloc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:0;border-radius:22px;padding:14px;min-height:118px;cursor:pointer;color:#fff;font:inherit;background:linear-gradient(150deg,var(--bc),color-mix(in srgb,var(--bc) 70%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px rgba(14,26,43,.18);transition:transform .12s}
+.bloc:active{transform:scale(.97)}
+.bloc:after{content:'';position:absolute;right:-24px;bottom:-24px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.12)}
+.bloc .ic{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.bloc .ic svg{width:22px;height:22px}
+.bloc b{font-size:18px;margin-top:4px}
+.bloc small{font-size:12.5px;opacity:.88;position:relative;z-index:1}
+.bloc .bw{position:relative;z-index:1;margin-top:2px;font-size:11.5px;font-weight:800;background:#FFE3C2;color:#8A4B00;border-radius:8px;padding:2px 7px}
+.bloc-cap{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding-bottom:8px;border-bottom:3px solid var(--bc)}
+.bloc-cap b{font-size:17px;color:var(--bc)}
+.bloc-tor{border:1px solid #DCE3EC;background:#F2F6FB;color:var(--blau);font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px;cursor:pointer}
 /* v9.0 Barra de menú inferior flotant en estil «liquid glass» (només mòbil i tauleta) */
 #tabbar{display:none}
 @media (max-width:1023px){
@@ -947,7 +959,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.0</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.1</p>
   </section>
 </main>
 
@@ -2491,9 +2503,9 @@ function renderAjustos(){
     var gs=u.rol==='admin'?'Tots els grups':(u.grups.map(function(id){var g=grup(id);return g?g.nom:null;}).filter(Boolean).join(', ')||'Sense grups assignats');
     return '<div class="list-item" data-id="'+esc(u.id)+'"><div class="grow"><b>'+esc(u.nom)+'</b><br><small>Usuari: <b>'+esc(u.usuari||'')+'</b> · '+esc(gs)+'</small>'+(u.actiu===false?' <span class="tag baixa">Desactivat</span>':'')+'</div><span class="rol'+(u.rol==='admin'?' admin':u.rol==='coord'?' coord':'')+'">'+nomRol(u.rol)+'</span><span style="color:#B0BAC8">›</span></div>';}).join('');
   Array.prototype.forEach.call($('aUsuaris').querySelectorAll('.list-item'),function(r){r.onclick=function(){fitxaUsuari(r.getAttribute('data-id'));};});
-  $('aGrups').innerHTML=S.grups.map(function(g){var n=espGrup(g.id,false).length;
-    return '<div class="list-item" data-id="'+esc(g.id)+'"><div class="grow"><b>'+esc(g.nom)+'</b><br><small>'+esc(g.sec||'Altres')+' · '+n+' esportistes actius'+(calGrup(g.id)?'':' · sense calendari')+'</small></div><span style="color:#B0BAC8">›</span></div>';}).join('')||'<div class="empty">Cap grup.</div>';
-  Array.prototype.forEach.call($('aGrups').querySelectorAll('.list-item'),function(r){r.onclick=function(){editaItem('grup',r.getAttribute('data-id'));};});
+  if(S.grups.length)pintaBlocs('aGrups',S.grups,function(g){var n=espGrup(g.id,false).length;
+    return '<div class="list-item" data-id="'+esc(g.id)+'"><div class="grow"><b>'+esc(g.nom)+'</b><br><small>'+esc(g.sec||'Altres')+' · '+n+' esportistes actius'+(calGrup(g.id)?'':' · sense calendari')+'</small></div><span style="color:#B0BAC8">›</span></div>';},
+    function(id){editaItem('grup',id);},function(){if(U.vista==='mon')renderMon();else renderAjustos();});else $('aGrups').innerHTML='<div class="empty">Cap grup.</div>';
   $('aTipus').innerHTML=S.tipus.map(function(t){return '<div class="list-item" data-id="'+esc(t.id)+'"><div class="grow"><b>'+esc(t.nom)+'</b></div><span style="color:#B0BAC8">›</span></div>';}).join('');
   Array.prototype.forEach.call($('aTipus').querySelectorAll('.list-item'),function(r){r.onclick=function(){editaItem('tipus',r.getAttribute('data-id'));};});
   var nS=Object.keys(S.sessions).length;
@@ -2714,20 +2726,31 @@ function renderMon(){
   $('tNova').classList.toggle('hidden',!esAdmin());$('tEdit').classList.toggle('hidden',!esAdmin());
   renderAjustos();renderTemporada();renderRegles();
   var mons=S.usuaris.filter(function(u){return u.rol!=='admin'&&u.actiu!==false;});
-  var h='';
-  SECCIONS.concat(['Altres']).forEach(function(sec){var gs=GV().filter(function(g){return (g.sec||'Altres')===sec;});if(!gs.length)return;
-    h+='<h3>'+esc(sec)+'</h3>'+gs.map(function(g){var ms=mons.filter(function(u){return u.grups.indexOf(g.id)>=0;}).map(function(u){return u.nom+(u.rol==='coord'?' (coordinació)':'');});
-      return '<div class="list-item" data-id="'+esc(g.id)+'"><div class="grow"><b>'+esc(g.nom)+'</b><br><small'+(ms.length?'':' style="color:#E37400"')+'>'+(ms.length?esc(ms.join(', ')):'Sense entrenador/a assignat')+'</small></div><span style="color:#B0BAC8">›</span></div>';}).join('');});
-  $('mGrups').innerHTML=h;
-  Array.prototype.forEach.call($('mGrups').querySelectorAll('.list-item'),function(r){r.onclick=function(){assignaGrup(r.getAttribute('data-id'));};});
+  pintaBlocs('mGrups',GV(),function(g){var ms=mons.filter(function(u){return u.grups.indexOf(g.id)>=0;}).map(function(u){return u.nom+(u.rol==='coord'?' (coordinació)':'');});
+      return '<div class="list-item" data-id="'+esc(g.id)+'"><div class="grow"><b>'+esc(g.nom)+'</b><br><small'+(ms.length?'':' style="color:#E37400"')+'>'+(ms.length?esc(ms.join(', ')):'Sense entrenador/a assignat')+'</small></div><span style="color:#B0BAC8">›</span></div>';},
+    assignaGrup,renderMon);
+}
+// ---------- BLOCS DE GRUPS (v9.1): Competició, Lúdic, Flexibles i Adults ----------
+var BLOCS=[['comp','Competició','#0E1A2B','compt'],['lud','Lúdic','#1E8E3E','llista'],['flex','Flexibles','#0B6FA4','esq'],['adu','Adults','#E37400','esp'],['alt','Altres','#5B6B80','aj']];
+function blocGrup(g){if(!g)return 'alt';if(g.sec==='Competició')return 'comp';if(g.sec==='Adults')return 'adu';
+  if(g.sec==='Lúdic'){var p=g;while(p&&p.pare&&grup(p.pare)&&p.pare!==p.id)p=grup(p.pare);return (/flex/i.test(g.id)||/flex/i.test(g.nom)||(p&&/flex/i.test(p.id)))?'flex':'lud';}return 'alt';}
+// Pinta els 4 blocs (o la llista d'un bloc) dins d'un contenidor. fila(g) torna l'HTML d'un grup.
+function pintaBlocs(cont,gs,fila,obre,refa){var el=$(cont);if(!el)return;var b=U.gBloc;
+  if(b&&!gs.some(function(g){return blocGrup(g)===b;}))b=null;
+  if(!b){var h='<div class="blocs">'+BLOCS.map(function(x){var g2=gs.filter(function(g){return blocGrup(g)===x[0];});if(!g2.length)return '';
+      var nE=g2.reduce(function(a,g){return a+espGrup(g.id,false).length;},0);
+      var sm=g2.filter(function(g){return !S.usuaris.some(function(u){return u.rol!=='admin'&&u.actiu!==false&&(u.grups||[]).indexOf(g.id)>=0;});}).length;
+      return '<button class="bloc" data-b="'+x[0]+'" style="--bc:'+x[2]+'"><span class="ic">'+svg(x[3])+'</span><b>'+x[1]+'</b><small>'+g2.length+(g2.length===1?' grup':' grups')+' · '+nE+' esportistes</small>'+(sm?'<span class="bw">'+sm+' sense entrenador/a</span>':'')+'</button>';}).join('')+'</div>';
+    el.innerHTML=h;Array.prototype.forEach.call(el.querySelectorAll('.bloc'),function(x){x.onclick=function(){U.gBloc=x.getAttribute('data-b');refa();};});return;}
+  var bx=BLOCS.filter(function(x){return x[0]===b;})[0];
+  el.innerHTML='<div class="bloc-cap" style="--bc:'+bx[2]+'"><button class="bloc-tor">‹ Tots els blocs</button><b>'+bx[1]+'</b></div>'+gs.filter(function(g){return blocGrup(g)===b;}).map(fila).join('');
+  el.querySelector('.bloc-tor').onclick=function(){U.gBloc=null;refa();};
+  Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(r){r.onclick=function(){obre(r.getAttribute('data-id'));};});
 }
 function renderRegles(){
-  var h='<table class="regles"><thead><tr><th>Grup</th><th>Servei</th><th>Nascuts</th><th class="n">Esp.</th></tr></thead><tbody>';
-  GV().forEach(function(g){var n=S.esportistes.filter(function(e){return e.grupId===g.id&&!e.baixa;}).length;
-    h+='<tr data-id="'+esc(g.id)+'"><td><b>'+esc(g.nom)+'</b></td><td>'+(g.servei?esc(g.servei):g.niv?'<span class="small">Nivell '+g.niv+' · des de '+esc(/^l-minis-/.test(g.id)?'Minis U4-U6 i U8':(grup(g.pare)||{}).nom||'')+'</span>':'<span style="color:#E37400">Sense regla</span>')+'</td><td>'+esc(g.servei?textAnys(g):'–')+'</td><td class="n">'+n+'</td></tr>';});
-  h+='</tbody></table>';
-  $('rRegles').innerHTML=h;
-  Array.prototype.forEach.call($('rRegles').querySelectorAll('tr[data-id]'),function(r){r.onclick=function(){editaItem('grup',r.getAttribute('data-id'));};});
+  pintaBlocs('rRegles',GV(),function(g){var n=S.esportistes.filter(function(e){return e.grupId===g.id&&!e.baixa;}).length;
+    return '<div class="list-item" data-id="'+esc(g.id)+'"><div class="grow"><b>'+esc(g.nom)+'</b><br><small>'+(g.servei?esc(g.servei)+' · '+esc(textAnys(g)):g.niv?'Nivell '+g.niv+' · des de '+esc(/^l-minis-/.test(g.id)?'Minis U4-U6 i U8':(grup(g.pare)||{}).nom||''):'<span style="color:#E37400">Sense regla</span>')+' · '+n+' esportistes</small></div><span style="color:#B0BAC8">›</span></div>';},
+    function(id){editaItem('grup',id);},renderMon);
 }
 // ---------- IMPORTAR INSCRITS I ASSIGNAR GRUPS ----------
 // Treu pics, guions, números i caselles de Notes/WhatsApp al principi de la línia
