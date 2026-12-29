@@ -510,6 +510,12 @@ body.dins header{display:none}
 .bloc b{font-size:18px;margin-top:4px}
 .bloc small{font-size:12.5px;opacity:.88;position:relative;z-index:1}
 .bloc .bw{position:relative;z-index:1;margin-top:2px;font-size:11.5px;font-weight:800;background:#FFE3C2;color:#8A4B00;border-radius:8px;padding:2px 7px}
+.blocxip{display:inline-flex;align-items:center;gap:6px;margin-left:4px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px 4px 8px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.blocxip svg{width:16px;height:16px}
+#tria .wrap{max-width:560px}
+.tria-b .bloc{min-height:150px}
+.tria-b .bloc small{display:block}
+.bloc.on{outline:3px solid var(--llima);outline-offset:2px}
 .bloc-cap{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding-bottom:8px;border-bottom:3px solid var(--bc)}
 .bloc-cap b{font-size:17px;color:var(--bc)}
 .bloc-tor{border:1px solid #DCE3EC;background:#F2F6FB;color:var(--blau);font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px;cursor:pointer}
@@ -959,7 +965,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.1</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.2</p>
   </section>
 </main>
 
@@ -992,6 +998,12 @@ table.regles td:nth-child(3){white-space:nowrap}
     <input type="file" id="pkFile" accept=".json,application/json" class="hidden">
     <div class="note" id="lgProva">Versió de prova</div>
   </div>
+</div></div>
+<div id="tria" class="login avisos hidden"><div class="wrap">
+  <div class="tit">Tria el bloc</div>
+  <div class="sub" id="trSub">ELIT Cerdanya</div>
+  <div class="lxfila" id="trFila"></div>
+  <div id="trOut"></div>
 </div></div>
 <div id="avisos" class="login avisos hidden"><div class="wrap">
   <div class="tit">Avisos</div>
@@ -1092,7 +1104,7 @@ function esAdmin(){return USR&&USR.rol==='admin';}
 function esCoord(){return !!(USR&&USR.rol==='coord');}
 function potGestio(){return esAdmin()||esCoord();}
 function nomRol(r){return r==='admin'?'Administració':r==='coord'?'Coordinació':'Entrenador/a';}
-function GV(){if(!USR)return [];if(esAdmin())return S.grups;return S.grups.filter(function(g){return USR.grups.indexOf(g.id)>=0;});}
+function GV(){if(!USR)return [];if(esAdmin())return U.bloc?S.grups.filter(function(g){return blocGrup(g)===U.bloc;}):S.grups;return S.grups.filter(function(g){return USR.grups.indexOf(g.id)>=0;});}
 function grupV(id){return GV().some(function(g){return g.id===id;})?grup(id):null;}
 function primerV(){var v=GV();return v.length?v[0].id:null;}
 // Nivells de progressió lúdica (Projecte esportiu lúdic 2026-27, apartat 4) i nivells possibles per grup d'edat (proposta pendent de validar).
@@ -2083,7 +2095,7 @@ function renderIni(){
   var gs=GV(),g=grupV(U.grup),a=avui(),nom=(USR&&(USR.nomPila||USR.nom))||'';
   var MT='<svg class="mt" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 70 L55 34 L90 58 L150 12 L205 62 L245 40 L300 74 L350 30 L400 60 V110 H0Z" fill="rgba(255,255,255,.10)"/><path d="M150 12 L135 22 L150 19 L162 26Z M350 30 L338 40 L351 37 L361 43Z" fill="rgba(255,255,255,.55)"/><path d="M0 92 L70 62 L120 84 L190 50 L260 88 L320 66 L400 90 V110 H0Z" fill="#F1F4F9"/></svg>';
   var FL='<svg class="fl" style="right:22px;top:18px;width:54px;height:54px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg><svg class="fl" style="right:96px;top:64px;width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/></svg>';
-  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a).replace(/ de(l)? \d{4}$/,''))+'</div><span class="pbtns">'+(function(){var n=avPendents();return '<button class="pcamp" id="iAvis" aria-label="Avisos">'+svg('avis')+(n?'<span class="nb">'+n+'</span>':'')+'</button>';})()+'<button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></span></div><div class="hi">'+salutacio()+', '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club</div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
+  var h='<div class="portada"><div class="ptop"><div class="dt">'+esc(dataLlarga(a).replace(/ de(l)? \d{4}$/,''))+'</div><span class="pbtns">'+(function(){var n=avPendents();return '<button class="pcamp" id="iAvis" aria-label="Avisos">'+svg('avis')+(n?'<span class="nb">'+n+'</span>':'')+'</button>';})()+'<button class="pperf" id="iPerf" aria-label="El meu perfil"><span class="hfoto">'+fotoHTML(USR)+'</span></button></span></div><div class="hi">'+salutacio()+', '+esc(nom)+'!</div>'+(esAdmin()?'<div class="rl">Administració del club · <button class="blocxip" id="iBloc">'+svg('bloc')+esc(nomBloc())+' · Canviar</button></div>':'')+'<div class="lxfila">'+avatarHTML('iAv',84)+'<div class="lxbub" id="iBub">%%LX%%</div></div>';
   if(!g){h=h.replace('%%LX%%','<small>El Linx</small>Encara no tens cap grup assignat.');$('iOut').innerHTML=h+MT+'</div><div class="ini-cos"><div class="card"><div class="empty">Encara no teniu cap grup assignat. Parleu amb l\'administració del club.</div></div></div>';return;}
   if(gs.length>1&&gs.length<=6)h+='<div class="gchips">'+gs.map(function(x){var c=colGrup(x);return '<button class="gchip'+(x.id===g.id?' on':'')+'" data-g="'+esc(x.id)+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(x.nom)+'</button>';}).join('')+'</div>';
   else if(gs.length>6){h+='<select id="iGrup"></select>';}
@@ -2147,6 +2159,7 @@ function renderIni(){
   $('iAv').onclick=function(){iF=(iF+1)%LL.length;linxEstat(this,'salt');linxDiu($('iBub'),LL[iF],'El Linx');};
   $('iPerf').onclick=function(){mostra('perfil');};
   $('iAvis').onclick=function(){obreAvisos(false);};
+  if($('iBloc'))$('iBloc').onclick=function(){obreTria(false);};
   if($('iTots'))$('iTots').onclick=function(){mostra('cal');};
   if($('iCur'))$('iCur').onclick=function(){U.kMode='comp';U.kTab='curses';U.kGrup=g.id;mostra('comp');};
   if($('iGrup')){selGrups($('iGrup'),g.id);$('iGrup').onchange=function(){U.grup=this.value;desaUI();renderIni();};}
@@ -2341,6 +2354,7 @@ function sideVes(t){
   else if(t==='aj')mostra('aj');
   else if(t==='form')mostra('form');
   else if(t==='perfil')mostra('perfil');
+  else if(t==='bloc')obreTria(false);
 }
 function pintaSide(){
   var sd=$('side');if(!sd)return;
@@ -2357,6 +2371,7 @@ function pintaSide(){
   var logo=document.querySelector('header img');
   sd.innerHTML='<div class="sd-logo">'+(logo?logo.outerHTML:'')+'<div><b>Portal d\'entrenadors</b><small>Temporada '+esc(temporada().nom)+'</small></div></div>'+
     '<div class="sd-nav" role="navigation" aria-label="Menú">'+I.filter(function(x){return x[0]!=='avis';}).map(function(x){return '<button class="sd-it'+(x[0]===act?' on':'')+'" data-s="'+x[0]+'" title="'+esc(x[1])+'">'+svg(x[0])+'<span>'+esc(x[2]||x[1])+'</span></button>';}).join('')+'</div>'+
+    (esAdmin()?'<button class="sd-it sd-bloc" data-s="bloc" title="Bloc actual: '+esc(nomBloc())+'. Toqueu per canviar-lo.">'+svg('bloc')+'<span>Canviar bloc</span></button>':'')+
     (esInstallada()?'':'<button class="sd-it sd-inst" data-s="inst" title="Instal·lar el portal com a app a l\'ordinador">'+svg('inst')+'<span>Instal·lar l\'app</span></button>')+
     '<div class="sd-peu"><button class="sd-rd" data-s="avis" title="Avisos" aria-label="Avisos">'+svg('avis')+(nAv?'<span class="nb">'+nAv+'</span>':'')+'</button>'+
     '<button class="sd-usr'+(v==='perfil'?' on':'')+'" data-s="perfil" title="El meu perfil" aria-label="El meu perfil">'+fotoHTML(USR)+'</button>'+
@@ -2372,7 +2387,7 @@ function pintaTabbar(I,act,nAv){var tb=$('tabbar');if(!tb)return;
   Array.prototype.forEach.call(tb.querySelectorAll('[data-s]'),function(b){b.onclick=function(){var t=b.getAttribute('data-s');if(t==='mes')obreMesTab(M,nAv);else sideVes(t);};});
 }
 function obreMesTab(M,nAv){
-  var L=M.concat([['avis','Avisos'+(nAv?' ('+nAv+')':'')],['perfil','El meu perfil']]);
+  var L=(esAdmin()?[['bloc','Canviar de bloc · ara: '+nomBloc()]]:[]).concat(M,[['avis','Avisos'+(nAv?' ('+nAv+')':'')],['perfil','El meu perfil']]);
   if(!esInstallada())L.push(['inst','Instal·lar l\'app']);
   L.push(['sortir','Canviar d\'usuari']);
   obreModal('<div class="tbsheet"><h2>Més</h2><div class="tbl">'+L.map(function(x){return '<button data-s="'+x[0]+'">'+svg(x[0])+(x[1])+'</button>';}).join('')+'</div><div class="btns"><button class="btn sec" id="mCanc">Tancar</button></div></div>');
@@ -2994,7 +3009,7 @@ function pintaUsuari(){
 }
 function surt(){
   if(NV.on&&NV.auth&&NV.auth.currentUser){var meB=usuari(NV.uid);NV.desbloq=false;if(!(meB&&meB.bio)){window.FB.signOut(NV.auth);carrega();}}
-  if($('avisos'))$('avisos').classList.add('hidden');window._avDespres=null;
+  if($('avisos'))$('avisos').classList.add('hidden');if($('tria'))$('tria').classList.add('hidden');U.bloc=null;window._avDespres=null;
   document.body.classList.remove('dins');if($('side'))$('side').innerHTML='';
   if($('lgAv'))lgReset();
   USR=null;try{localStorage.removeItem(KEY+'-usuari');}catch(e){}
@@ -3011,10 +3026,41 @@ function entra(u){
   $('login').classList.add('hidden');pintaUsuari();
   U.rDes=temporada().inici;U.calEdit=false;
   U.grup=grupV(U.grup)?U.grup:primerV();U.cGrup=U.grup;U.rGrup=U.grup;U.eGrup=U.grup||'tots';
+  if(esAdmin()){U.bloc=null;obreTria(true);return;}
+  entraSegueix(u);
+}
+function entraSegueix(u){
+  U.grup=grupV(U.grup)?U.grup:primerV();U.cGrup=U.grup;U.rGrup=U.grup;U.eGrup=U.grup||'tots';
   tipusSegonsCalendari();mostra('ini');
   if(avisosCalcul().some(function(x){return !x.llegit;})){window._avDespres=function(){oferBio(u);};obreAvisos(true);}
   else setTimeout(function(){oferBio(u);},700);
 }
+// ---------- TRIA DE BLOC PER A L'ADMINISTRACIÓ (v9.2) ----------
+// Abans de la pantalla principal, l'administració tria amb quin bloc treballa: Competició, Lúdic, Flexibles o Adults.
+// Tot el portal (grups, llistes, avisos, menú) es limita al bloc triat. Es pot canviar quan es vulgui.
+IC.bloc='<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>';
+function resumBloc(b){var gs=S.grups.filter(function(g){return blocGrup(g)===b;}),a=avui(),fixe=function(x){return x&&(x.t==='E'||x.t==='C');};
+  var nE=0,avuiN=0,pend=0,sm=0;gs.forEach(function(g){var n=espGrup(g.id,false).length;nE+=n;var d=diaGrup(g.id,a);if(fixe(d)){avuiN++;if(n&&!teSessio(g.id,a))pend++;}
+    if(n&&!S.usuaris.some(function(u){return u.rol!=='admin'&&u.actiu!==false&&(u.grups||[]).indexOf(g.id)>=0;}))sm++;});
+  var extra='';
+  if(b==='comp'){var cu=null;gs.forEach(function(g){var c=cursesGrup(g.id).filter(function(x){return x.iso>=a&&!x.anul;})[0];if(c&&(!cu||c.iso<cu.iso))cu=c;});if(cu)extra='Propera cursa: '+cu.nom+' · '+diaC(cu.iso);}
+  else if(b==='lud'||b==='flex'){var nf=gs.filter(function(g){return S.formularis&&S.formularis[g.id];}).length;extra=nf?nf+(nf===1?' grup amb formulari':' grups amb formulari'):'';}
+  return {gs:gs,nE:nE,avuiN:avuiN,pend:pend,sm:sm,extra:extra};}
+function obreTria(inici){var el=$('tria');var nom=(USR&&(USR.nomPila||USR.nom))||'';
+  var h='<div class="blocs tria-b">'+BLOCS.map(function(x){var r=resumBloc(x[0]);if(!r.gs.length)return '';
+    return '<button class="bloc'+(U.bloc===x[0]?' on':'')+'" data-b="'+x[0]+'" style="--bc:'+x[2]+'"><span class="ic">'+svg(x[3])+'</span><b>'+x[1]+'</b><small>'+r.gs.length+(r.gs.length===1?' grup':' grups')+' · '+r.nE+' esportistes</small>'+
+      '<small>'+(r.avuiN?'Avui entrenen '+r.avuiN+(r.avuiN===1?' grup':' grups'):'Avui no hi ha activitat')+'</small>'+(r.extra?'<small>'+esc(r.extra)+'</small>':'')+
+      (r.pend?'<span class="bw">'+r.pend+(r.pend===1?' llista':' llistes')+' d\'avui per passar</span>':'')+(r.sm?'<span class="bw">'+r.sm+' sense entrenador/a</span>':'')+'</button>';}).join('')+'</div>'+
+    '<button class="av-tots" id="trTot">Veure tot el club</button>';
+  $('trOut').innerHTML=h;$('trSub').textContent=dataLlarga(avui());
+  if(!$('trAv'))$('trFila').innerHTML=avatarHTML('trAv',96)+'<div class="lxbub" id="trBub"></div>';
+  el.classList.remove('hidden');el.scrollTop=0;
+  linxDiu($('trBub'),(inici?salutacio()+', '+nom+'! ':'')+'Amb quin bloc vols treballar?','El Linx');
+  var tria=function(b){U.bloc=b;el.classList.add('hidden');if(inici)entraSegueix(USR);else{U.grup=grupV(U.grup)?U.grup:primerV();U.cGrup=U.grup;U.rGrup=U.grup;U.eGrup=U.grup||'tots';U.gBloc=null;mostra('ini');}};
+  Array.prototype.forEach.call($('trOut').querySelectorAll('.bloc'),function(x){x.onclick=function(){tria(x.getAttribute('data-b'));};});
+  $('trTot').onclick=function(){tria(null);};
+}
+function nomBloc(){var x=BLOCS.filter(function(b){return b[0]===U.bloc;})[0];return x?x[1]:'Tot el club';}
 $('lgLogo').innerHTML=document.querySelector('header img').outerHTML;
 $('lgFila').innerHTML=avatarHTML('lgAv',132)+'<div class="lxbub" id="lgBub"></div>';
 var LG_FRASES=['Hola! Sóc el Linx. Escriu el teu usuari per entrar.','Recorda: l\'usuari és la inicial del nom, el primer cognom i la inicial del segon.','Si és el primer cop en aquest mòbil, carrega el paquet del club.'];var lgF=0;
