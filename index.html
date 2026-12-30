@@ -516,6 +516,9 @@ body.dins header{display:none}
 .tria-b .bloc{min-height:150px}
 .tria-b .bloc small{display:block}
 .bloc.on{outline:3px solid var(--llima);outline-offset:2px}
+.nivll .bloc{min-height:84px}
+.nivcap{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 6px;padding-bottom:4px;border-bottom:2px solid #E1E7EF}
+.nivcap b{font-size:16px;color:var(--nit)}.nivcap small{color:var(--gris)}
 .bloc-cap{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding-bottom:8px;border-bottom:3px solid var(--bc)}
 .bloc-cap b{font-size:17px;color:var(--bc)}
 .bloc-tor{border:1px solid #DCE3EC;background:#F2F6FB;color:var(--blau);font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px;cursor:pointer}
@@ -780,6 +783,7 @@ table.regles td:nth-child(3){white-space:nowrap}
   <!-- PASSAR LLISTA -->
   <section id="v-llista" class="hidden">
     <div class="seg2 llseg"><button data-ll="llista" class="on">Passar llista</button><button data-ll="resum">Assistència</button></div>
+    <div class="card hidden" id="lNivC"><h2>Llistes per nivell</h2><div id="lNiv"></div></div>
     <div class="card">
       <div class="datebar">
         <button id="dPrev" aria-label="Dia anterior">‹</button>
@@ -965,7 +969,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.2.1</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.3</p>
   </section>
 </main>
 
@@ -1104,7 +1108,11 @@ function esAdmin(){return USR&&USR.rol==='admin';}
 function esCoord(){return !!(USR&&USR.rol==='coord');}
 function potGestio(){return esAdmin()||esCoord();}
 function nomRol(r){return r==='admin'?'Administració':r==='coord'?'Coordinació':'Entrenador/a';}
-function GV(){if(!USR)return [];if(esAdmin())return U.bloc?S.grups.filter(function(g){return blocGrup(g)===U.bloc;}):S.grups;return S.grups.filter(function(g){return USR.grups.indexOf(g.id)>=0;});}
+// Grups germans (v9.3): grups del mateix nivell i del mateix bloc (p. ex. Ósset 1 i Ósset 2). Qui en té un, veu tots.
+function germansDe(gid){var g=grup(gid);if(!g||!g.niv||!g.pare)return [gid];return S.grups.filter(function(x){return x.pare===g.pare&&x.niv===g.niv;}).map(function(x){return x.id;});}
+function grupsEf(u){var o=[];((u&&u.grups)||[]).forEach(function(id){germansDe(id).forEach(function(x){if(o.indexOf(x)<0)o.push(x);});});return o;}
+function mapaGermans(X){var m={},gs=(X&&X.grups)||[];gs.forEach(function(g){if(!g.niv||!g.pare)return;var ger=gs.filter(function(x){return x.pare===g.pare&&x.niv===g.niv;}).map(function(x){return x.id;});if(ger.length>1)m[g.id]=ger;});return m;}
+function GV(){if(!USR)return [];if(esAdmin())return U.bloc?S.grups.filter(function(g){return blocGrup(g)===U.bloc;}):S.grups;var ef=grupsEf(USR);return S.grups.filter(function(g){return ef.indexOf(g.id)>=0;});}
 function grupV(id){return GV().some(function(g){return g.id===id;})?grup(id):null;}
 function primerV(){var v=GV();return v.length?v[0].id:null;}
 // Nivells de progressió lúdica (Projecte esportiu lúdic 2026-27, apartat 4) i nivells possibles per grup d'edat (proposta pendent de validar).
@@ -1354,7 +1362,38 @@ function pujaNivell(id,GS){var e=esp(id);if(!e)return;
   $('mCanc').onclick=tancaModal;
   $('mOk').onclick=function(){e.puja={de:U.grup,a:GS.id,des:des,qui:USR?USR.nom:''};e.mou=new Date().toISOString();desa();tancaModal();renderLlista();toast('Pujarà a '+GS.nom+' el '+dataCurta(des));};
 }
+var NIV_LL=[['n1','Pollets',function(n){return n===1;},'#1E8E3E'],['n2','Óssets',function(n){return n===2;},'#0B6FA4'],['n3','Flocs de Neu',function(n){return n===3;},'#005FC6'],['lx','Linx',function(n){return n>=4;},'#E37400']];
+function grupsNivLl(k){var x=NIV_LL.filter(function(y){return y[0]===k;})[0];return x?GV().filter(function(g){return g.niv&&x[2](g.niv);}):[];}
+function pintaNivLl(){var C=$('lNivC');var disp=NIV_LL.filter(function(x){return grupsNivLl(x[0]).length;});
+  if(!disp.length){C.classList.add('hidden');U.nivLl=null;return;}C.classList.remove('hidden');
+  $('lNiv').innerHTML='<div class="blocs nivll">'+disp.map(function(x){var gs=grupsNivLl(x[0]),n=gs.reduce(function(a,g){return a+espGrup(g.id,false).length;},0);
+    return '<button class="bloc'+(U.nivLl===x[0]?' on':'')+'" data-k="'+x[0]+'" style="--bc:'+x[3]+'"><b>'+x[1]+'</b><small>'+gs.length+(gs.length===1?' grup':' grups')+' · '+n+' infants</small></button>';}).join('')+'</div>'+
+    (U.nivLl?'<div class="btns"><button class="btn sec" id="lNivX">‹ Tornar a la llista d\'un grup</button></div>':'');
+  Array.prototype.forEach.call($('lNiv').querySelectorAll('.bloc'),function(b){b.onclick=function(){U.nivLl=b.getAttribute('data-k');renderLlista();};});
+  if($('lNivX'))$('lNivX').onclick=function(){U.nivLl=null;renderLlista();};}
+function sessioDe(gid,crea){var k=claveSessio(U.data,gid,U.tipus);if(!S.sessions[k]&&crea)S.sessions[k]={data:U.data,grupId:gid,tipusId:U.tipus,marques:{},llista:[],obs:{},nota:'',actualitzat:''};return S.sessions[k]||null;}
+function renderLlistaNivell(){var x=NIV_LL.filter(function(y){return y[0]===U.nivLl;})[0],gs=grupsNivLl(U.nivLl),list=$('lList');
+  $('lGrup').parentNode.querySelector('label.f').classList.add('hidden');$('lGrup').classList.add('hidden');$('lDia').innerHTML='';
+  $('lBtns').classList.add('hidden');
+  var h='',tot=0,pres=0;
+  gs.forEach(function(g){var es=espGrup(g.id,false),ss=sessioDe(g.id,false);tot+=es.length;
+    h+='<div class="nivcap"><b>'+esc(g.nom)+'</b><small>'+es.length+' infants</small></div>';
+    if(!es.length)h+='<div class="small" style="padding:6px 4px 10px">Sense infants.</div>';
+    es.forEach(function(e){var on=ss&&esPresent(ss,e.id);if(on)pres++;
+      h+='<div class="ath'+(on?' on':'')+'" data-id="'+esc(e.id)+'" data-g="'+esc(g.id)+'" role="button" aria-pressed="'+(on?'true':'false')+'"><div class="av">'+esc(inicials(e))+'</div><div class="nm"><b>'+esc(e.nom)+'</b><small>'+esc(e.cognoms||'')+'</small></div><div class="tick">'+ICO_OK+'</div></div>';});});
+  list.innerHTML=h||'<div class="empty">No hi ha grups en aquest nivell.</div>';
+  var comp=function(){var p=list.querySelectorAll('.ath.on').length,t=list.querySelectorAll('.ath').length,pc=t?Math.round(p*100/t):0;
+    $('lCounter').innerHTML='<div class="progt"><b>'+esc(x[1])+' · '+p+' de '+t+' presents</b><span>Tots els grups del nivell</span></div><div class="prog"><i style="width:'+pc+'%"></i></div>';};
+  comp();
+  Array.prototype.forEach.call(list.querySelectorAll('.ath'),function(row){var id=row.getAttribute('data-id'),gid=row.getAttribute('data-g');
+    row.onclick=function(){var ss=sessioDe(gid,true);if(esPresent(ss,id))delete ss.marques[id];else ss.marques[id]='P';
+      var o={};(ss.llista||[]).forEach(function(z){o[z]=1;});Array.prototype.forEach.call(list.querySelectorAll('.ath[data-g="'+gid+'"]'),function(r){o[r.getAttribute('data-id')]=1;});ss.llista=Object.keys(o);ss.actualitzat=new Date().toISOString();
+      if(desa())marcaDesat();var on=esPresent(ss,id);row.classList.toggle('on',on);row.setAttribute('aria-pressed',on?'true':'false');comp();};});
+  $('lSaved').textContent='';$('lDel').classList.add('hidden');
+}
 function renderLlista(){
+  pintaNivLl();
+  $('lGrup').classList.remove('hidden');var lf=$('lGrup').parentNode.querySelector('label.f');if(lf)lf.classList.remove('hidden');
   if(!grupV(U.grup))U.grup=primerV();
   if(!tipus(U.tipus))U.tipus=S.tipus.length?S.tipus[0].id:null;
   $('dData').value=U.data;
@@ -1364,6 +1403,7 @@ function renderLlista(){
   $('lDia').innerHTML=dg&&!dg.n&&!dg.i?'':dg?'<div class="dia '+dg.t+'"><b>'+esc(NOM_DIA[dg.t])+'</b>'+(dg.n?' · '+esc(dg.n):'')+(dg.i?'<br><span class="small">'+esc(dg.i)+'</span>':'')+'</div>':
     (cg&&diesOrdenats(U.grup).length?'<div class="dia">Aquest dia no hi ha activitat prevista per a aquest grup. Podeu passar llista igualment.</div>':'');
   var sel=$('lTipus');sel.innerHTML=S.tipus.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.nom)+'</option>';}).join('');sel.value=U.tipus;
+  if(U.nivLl){renderLlistaNivell();return;}
   var list=$('lList');
   if(!U.grup){list.innerHTML='<div class="empty">'+(esAdmin()?'Creeu un grup a Ajustos.':'Encara no teniu cap grup assignat. Parleu amb l\'administració del club.')+'</div>';$('lBtns').classList.add('hidden');$('lCounter').innerHTML='';return;}
   var s=sessioActual(false);
@@ -3109,7 +3149,7 @@ function nvInicia(){
 }
 function nvConfigInicial(){var ant=S;S=estatInicial();normalitza();var r=S;S=ant;return r;}
 var NV_CFG_CLAUS=['grups','tipus','temporada','playoffUrl','grupsEliminats','nivellsV','reglesV','linxAnul'];
-function nvConfigDoc(X){var o={};NV_CFG_CLAUS.forEach(function(k){if(X[k]!==undefined)o[k]=X[k];});return nvNet(o);}
+function nvConfigDoc(X){var o={};NV_CFG_CLAUS.forEach(function(k){if(X[k]!==undefined)o[k]=X[k];});o.germans=mapaGermans(X);return nvNet(o);}
 function nvAtura(){NV.unsub.forEach(function(f){try{f();}catch(e){}});NV.unsub=[];NV.remot={};NV.parts={};NV.llest=false;}
 function nvEntraUsuari(user){
   if(NV.primer)return;NV.uid=user.uid;
@@ -3132,7 +3172,7 @@ function nvEscolta(me,llest){
   function onErr(e){console.warn('nuvol',e&&e.code);if(e&&e.code==='permission-denied')return;nvEstat('error');}
   function estatSnap(sn){if(sn.metadata.hasPendingWrites)nvEstat('pend');else if(sn.metadata.fromCache&&!navigator.onLine)nvEstat('off');else nvEstat('ok');}
   NV.unsub.push(F.onSnapshot(F.doc(db,'config','club'),{includeMetadataChanges:false},function(sn){if(!sn.exists())return;var c=sn.data();NV.remot['config/club']=JSON.stringify(nvConfigDoc(c));
-    NV_CFG_CLAUS.forEach(function(k){if(c[k]!==undefined)S[k]=c[k];});NV.parts.config=1;estatSnap(sn);nvGrupsUsuari();avisa();},onErr));
+    NV_CFG_CLAUS.forEach(function(k){if(c[k]!==undefined)S[k]=c[k];});NV.parts.config=1;estatSnap(sn);if(!adm&&NV.ef!==undefined&&JSON.stringify(grupsEf(USR||me))!==NV.ef){nvAturaDades();nvEscoltaDades(USR||me,avisa,onErr,estatSnap);}avisa();},onErr));
   NV.unsub.push(F.onSnapshot(F.collection(db,'usuaris'),function(sn){
     S.usuaris=sn.docs.map(function(x){return nvUsuari(x.id,x.data());});
     var meu=usuari(NV.uid);if(!meu&&sn.metadata.fromCache)return;if(!meu||meu.actiu===false){alert('S\'ha retirat l\'accés d\'aquest usuari.');F.signOut(NV.auth);return;}
@@ -3147,7 +3187,7 @@ function nvAturaDades(){NV_DADES.forEach(function(f){try{f();}catch(e){}});NV_DA
 function nvGrupsUsuari(){}
 function nvEscoltaDades(me,avisa,onErr,estatSnap){
   var F=window.FB,db=NV.db,adm=me.rol==='admin';
-  var gs=adm?null:(me.grups||[]).slice();
+  var gs=adm?null:grupsEf(me);NV.ef=JSON.stringify(gs);
   function trossos(a){var r=[];for(var i=0;i<a.length;i+=30)r.push(a.slice(i,i+30));return r;}
   // col·leccions amb grupId
   function escoltaCol(col,posa,treu){
@@ -3179,7 +3219,7 @@ function nvRedibuixa(){if(!USR)return;clearTimeout(nvRedibuixaT);nvRedibuixaT=se
   if(document.querySelector('#modal:not(.hidden)'))return; // no es redibuixa mentre hi ha una finestra oberta
   pintaUsuari();if(typeof pintaSide==='function')pintaSide();render();},250);}
 // Documents que hauria de tenir el servidor segons l'estat local
-function nvDocs(){var o={},adm=esAdmin(),pot=function(g){return adm||(USR&&(USR.grups||[]).indexOf(g)>=0);};
+function nvDocs(){var o={},adm=esAdmin(),ef=grupsEf(USR),pot=function(g){return adm||ef.indexOf(g)>=0;};
   if(adm)o['config/club']=nvConfigDoc(S);
   Object.keys(S.cal||{}).forEach(function(g){if(adm||(esCoord()&&pot(g)))o['cal/'+nvId(g)]=nvNet(Object.assign({grupId:g},S.cal[g]));});
   (S.esportistes||[]).forEach(function(e){var d=nvNet(e);delete d.id;o['esportistes/'+e.id]=d;});

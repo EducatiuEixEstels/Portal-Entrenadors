@@ -8,7 +8,9 @@ service cloud.firestore {
     function actiu() { return signat() && exists(docMeu()) && jo().actiu != false; }
     function admin() { return actiu() && jo().rol == 'admin'; }
     function coord() { return actiu() && jo().rol == 'coord'; }
-    function teGrup(g) { return admin() || (actiu() && g in jo().grups); }
+    // v9.3: qui té un grup d'un nivell (p. ex. Ósset 1) també veu els grups germans (Ósset 2). El mapa el desa l'administració a config/club.germans.
+    function germans(g) { return get(/databases/$(db)/documents/config/club).data.get('germans', {}).get(g, []); }
+    function teGrup(g) { return admin() || (actiu() && (g in jo().grups || jo().grups.hasAny(germans(g)))); }
     function nou() { return request.resource.data; }
     function vell() { return resource.data; }
 
