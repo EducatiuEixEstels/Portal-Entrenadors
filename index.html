@@ -969,7 +969,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.3</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.4</p>
   </section>
 </main>
 
@@ -3149,7 +3149,10 @@ function nvInicia(){
 }
 function nvConfigInicial(){var ant=S;S=estatInicial();normalitza();var r=S;S=ant;return r;}
 var NV_CFG_CLAUS=['grups','tipus','temporada','playoffUrl','grupsEliminats','nivellsV','reglesV','linxAnul'];
-function nvConfigDoc(X){var o={};NV_CFG_CLAUS.forEach(function(k){if(X[k]!==undefined)o[k]=X[k];});o.germans=mapaGermans(X);return nvNet(o);}
+function mapaVeins(X){var m={},gs=(X&&X.grups)||[];gs.forEach(function(g){var v=[];if(g.sup&&g.sup!==g.id)v.push(g.sup);gs.forEach(function(x){if(x.sup===g.id&&x.id!==g.id&&v.indexOf(x.id)<0)v.push(x.id);});if(v.length)m[g.id]=v;});return m;}
+// el que hi ha de debò al servidor (germans i veïns inclosos, si hi són), per comparar i pujar-los si falten
+function nvConfigRemot(c){var o={};NV_CFG_CLAUS.concat(['germans','veins']).forEach(function(k){if(c[k]!==undefined)o[k]=c[k];});return nvNet(o);}
+function nvConfigDoc(X){var o={};NV_CFG_CLAUS.forEach(function(k){if(X[k]!==undefined)o[k]=X[k];});o.germans=mapaGermans(X);o.veins=mapaVeins(X);return nvNet(o);}
 function nvAtura(){NV.unsub.forEach(function(f){try{f();}catch(e){}});NV.unsub=[];NV.remot={};NV.parts={};NV.llest=false;}
 function nvEntraUsuari(user){
   if(NV.primer)return;NV.uid=user.uid;
@@ -3168,18 +3171,23 @@ function nvEntraUsuari(user){
 function nvEntraFinal(){var me=usuari(NV.uid);if(!me)return;if(me.bio&&!NV.desbloq){surt();return;}NV.desbloq=true;$('login').classList.add('hidden');entra(me);}
 function nvEscolta(me,llest){
   var F=window.FB,db=NV.db,adm=me.rol==='admin',fet=false;
-  function avisa(){if(!fet&&NV.parts.config){fet=true;NV.llest=true;llest();}else if(fet)nvRedibuixa();}
+  function avisa(){if(!fet&&NV.parts.config){fet=true;NV.llest=true;llest();if(adm)setTimeout(function(){try{nvPuja();}catch(e){}},2500);}else if(fet)nvRedibuixa();}
   function onErr(e){console.warn('nuvol',e&&e.code);if(e&&e.code==='permission-denied')return;nvEstat('error');}
   function estatSnap(sn){if(sn.metadata.hasPendingWrites)nvEstat('pend');else if(sn.metadata.fromCache&&!navigator.onLine)nvEstat('off');else nvEstat('ok');}
-  NV.unsub.push(F.onSnapshot(F.doc(db,'config','club'),{includeMetadataChanges:false},function(sn){if(!sn.exists())return;var c=sn.data();NV.remot['config/club']=JSON.stringify(nvConfigDoc(c));
+  NV.unsub.push(F.onSnapshot(F.doc(db,'config','club'),{includeMetadataChanges:false},function(sn){if(!sn.exists())return;var c=sn.data();NV.remot['config/club']=JSON.stringify(nvConfigRemot(c));
     NV_CFG_CLAUS.forEach(function(k){if(c[k]!==undefined)S[k]=c[k];});NV.parts.config=1;estatSnap(sn);if(!adm&&NV.ef!==undefined&&JSON.stringify(grupsEf(USR||me))!==NV.ef){nvAturaDades();nvEscoltaDades(USR||me,avisa,onErr,estatSnap);}avisa();},onErr));
-  NV.unsub.push(F.onSnapshot(F.collection(db,'usuaris'),function(sn){
-    S.usuaris=sn.docs.map(function(x){return nvUsuari(x.id,x.data());});
-    var meu=usuari(NV.uid);if(!meu&&sn.metadata.fromCache)return;if(!meu||meu.actiu===false){alert('S\'ha retirat l\'accés d\'aquest usuari.');F.signOut(NV.auth);return;}
+  // v9.4: l'administració llegeix tots els usuaris; la coordinació, els entrenadors/es i la seva fitxa; cada entrenador/a, només la seva fitxa.
+  var USU={jo:{},q:{}},coordR=me.rol==='coord';
+  function usuSnap(src,sn,esDoc){var o={};if(esDoc){if(sn.exists())o[sn.id]=sn.data();}else sn.docs.forEach(function(x){o[x.id]=x.data();});USU[src]=o;
+    var tot=Object.assign({},USU.q,USU.jo);S.usuaris=Object.keys(tot).map(function(id){return nvUsuari(id,tot[id]);});
+    usuCanvi(sn,src);}
+  if(adm)NV.unsub.push(F.onSnapshot(F.collection(db,'usuaris'),function(sn){usuSnap('q',sn,false);},onErr));
+  else{NV.unsub.push(F.onSnapshot(F.doc(db,'usuaris',NV.uid),function(sn){usuSnap('jo',sn,true);},onErr));
+    if(coordR)NV.unsub.push(F.onSnapshot(F.query(F.collection(db,'usuaris'),F.where('rol','==','monitor')),function(sn){usuSnap('q',sn,false);},onErr));}
+  function usuCanvi(sn,src){
+    var meu=usuari(NV.uid);if(!meu&&(sn.metadata.fromCache||(!adm&&src!=='jo')))return;if(!meu||meu.actiu===false){alert('S\'ha retirat l\'accés d\'aquest usuari.');F.signOut(NV.auth);return;}
     if(USR&&USR.id===meu.id){var canviG=JSON.stringify(USR.grups)!==JSON.stringify(meu.grups)||USR.rol!==meu.rol;USR=meu;if(canviG){nvAturaDades();nvEscoltaDades(meu,avisa,onErr,estatSnap);}}
-    avisa();},function(e){
-      // sense permís per llistar (p. ex. desactivat): es queda només amb el propi usuari
-      onErr(e);}));
+    avisa();}
   nvEscoltaDades(me,avisa,onErr,estatSnap);
 }
 var NV_DADES=[];

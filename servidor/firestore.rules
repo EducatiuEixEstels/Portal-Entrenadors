@@ -11,6 +11,9 @@ service cloud.firestore {
     // v9.3: qui té un grup d'un nivell (p. ex. Ósset 1) també veu els grups germans (Ósset 2). El mapa el desa l'administració a config/club.germans.
     function germans(g) { return get(/databases/$(db)/documents/config/club).data.get('germans', {}).get(g, []); }
     function teGrup(g) { return admin() || (actiu() && (g in jo().grups || jo().grups.hasAny(germans(g)))); }
+    // v9.4: una pujada/baixada de nivell només pot anar a un grup veí (superior o inferior). El mapa el desa l'administració a config/club.veins.
+    function veins(g) { return get(/databases/$(db)/documents/config/club).data.get('veins', {}).get(g, []); }
+    function pujaOk(d, abans) { return d.get('puja', null) == null || (abans != null && abans.get('puja', null) != null && d.puja.a == abans.puja.a) || admin() || d.puja.a in veins(d.grupId); }
     function nou() { return request.resource.data; }
     function vell() { return resource.data; }
 
@@ -24,7 +27,7 @@ service cloud.firestore {
     }
     // Usuaris (sense contrasenyes: les guarda Firebase Authentication)
     match /usuaris/{uid} {
-      allow read: if actiu() || (signat() && request.auth.uid == uid);
+      allow read: if admin() || (signat() && request.auth.uid == uid) || (coord() && resource.data.rol == 'monitor');
       allow create: if admin()
         || (coord() && nou().rol == 'monitor' && nou().grups.toSet().hasOnly(jo().grups.toSet()))
         || (signat() && request.auth.uid == uid && nou().rol == 'admin' && !exists(/databases/$(db)/documents/config/club));
@@ -54,8 +57,8 @@ service cloud.firestore {
     // Esportistes: es veuen si són d'un grup propi (o hi pugen)
     match /esportistes/{id} {
       allow read: if teGrup(vell().grupId) || (vell().get('puja', null) != null && teGrup(vell().puja.a));
-      allow create: if teGrup(nou().grupId);
-      allow update: if teGrup(vell().grupId) && (teGrup(nou().grupId) || (vell().get('puja', null) != null && nou().grupId == vell().puja.a));
+      allow create: if teGrup(nou().grupId) && pujaOk(nou(), null);
+      allow update: if teGrup(vell().grupId) && pujaOk(nou(), vell()) && (teGrup(nou().grupId) || (vell().get('puja', null) != null && nou().grupId == vell().puja.a));
       allow delete: if teGrup(vell().grupId) && (admin() || coord());
     }
     // Llistes, planificació, curses, resultats, previstos i formularis: sempre amb grupId
