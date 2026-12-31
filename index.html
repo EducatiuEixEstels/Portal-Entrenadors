@@ -969,7 +969,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.4</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.5</p>
   </section>
 </main>
 
@@ -1725,21 +1725,22 @@ function renderPlan(){
   dies.forEach(function(iso){var d=c.dies[iso],p=planDia(gid,iso),cm=colorMat(p&&p.mat);
     h+='<div class="pl'+(iso<a?' passat':'')+'" data-d="'+iso+'"><input type="checkbox" class="plc" data-d="'+iso+'"'+(sel[iso]?' checked':'')+' aria-label="Incloure a la imatge">'+
       '<div class="grow"><b>'+esc(DOW_LL[dObj(iso).getDay()])+' '+diaMes(iso)+'</b><br><span class="small">'+esc(NOM_DIA[d.t]+(d.n?': '+d.n:''))+'</span>'+(extresDia(p).length?'<br><span class="small" style="color:#005FC6">'+esc(extresDia(p).map(function(x){return x.t;}).join(' · '))+'</span>':'')+(false?'<br><span class="small" style="color:#005FC6">'+esc(p.det)+'</span>':'')+'</div>'+
-      (p&&p.mat?'<span class="matc" style="background:'+cm[0]+';color:'+cm[1]+'">'+esc(p.mat)+'</span>':'<span class="matc buit">+ Esquís</span>')+'</div>';});
+      (p&&p.mat?'<span class="matc" style="background:'+cm[0]+';color:'+cm[1]+'">'+esc(p.mat)+'</span>':p?'<span class="matc buit">Sense material</span>':'<span class="matc buit">+ Esquís</span>')+'</div>';});
   var n=Object.keys(sel).filter(function(k){return sel[k];}).length;
   h+='<div class="btns"><button class="btn lima" id="plImg"'+(n?'':' disabled')+'>Crear imatge'+(n?' ('+n+' dies)':'')+'</button></div><p class="legend">Fins a 4 dies, les targetes surten en fila; amb més dies, en llista (màxim 10).</p></div>';
   $('kOut').innerHTML=h;
   Array.prototype.forEach.call($('kOut').querySelectorAll('.pl'),function(r){r.onclick=function(e){if(e.target.classList.contains('plc'))return;editaPlan(gid,r.getAttribute('data-d'));};});
   Array.prototype.forEach.call($('kOut').querySelectorAll('.plc'),function(cb){cb.onchange=function(){var k=cb.getAttribute('data-d');if(cb.checked){if(Object.keys(sel).filter(function(x){return sel[x];}).length>=10){cb.checked=false;toast('Màxim 10 dies per imatge');return;}sel[k]=1;}else delete sel[k];renderPlan();};});
-  $('plImg').onclick=function(){var ks=Object.keys(sel).filter(function(k){return sel[k];}).sort();var sense=ks.filter(function(k){return !(planDia(gid,k)||{}).mat;});
-    if(sense.length){toast('Falten els esquís de '+sense.length+' dia'+(sense.length>1?'s':''));return;}
+  $('plImg').onclick=function(){var ks=Object.keys(sel).filter(function(k){return sel[k];}).sort();var sense=ks.filter(function(k){return !planDia(gid,k);});
+    if(sense.length){toast('Falta omplir '+sense.length+' dia'+(sense.length>1?'s':''));return;}
     imatgePlanning(gid,ks);};
 }
 function editaPlan(gid,iso){
   var p=planDia(gid,iso)||{mat:'',det:''};
   obreModal('<h2>Entrenament del dia</h2><p class="small">'+esc(grup(gid).nom)+' · '+esc(dataLlarga(iso))+'</p>'+
     '<label class="f">Esquís</label><div class="chips" id="pmR">'+MAT_RAPID.map(function(m){return '<button class="chip'+(p.mat===m?' on':'')+'" data-m="'+esc(m)+'">'+esc(m)+'</button>';}).join('')+'</div>'+
-    '<input type="text" id="pmMat" value="'+esc(p.mat)+'" placeholder="GS, SL…" style="margin-top:6px">'+
+    '<input type="text" id="pmMat" value="'+esc(p.mat)+'" placeholder="GS, SL… (o deixeu-ho en blanc)" style="margin-top:6px">'+
+    '<button class="chip" id="pmBuit" style="margin-top:6px">Deixar el material en blanc</button>'+
     '<label class="f">Tipus de sessió</label><div class="chips" id="pmT"><button class="chip'+(p.tipus==='lliure'?' on':'')+'" data-t="lliure">Esquí lliure</button><button class="chip'+(p.tipus==='tracat'?' on':'')+'" data-t="tracat">Traçat</button></div>'+
     '<label class="f">Proteccions</label><div class="chips" id="pmP"><button class="chip" data-p="1">Cal portar proteccions</button><button class="chip" data-p="0">No cal</button></div>'+
     '<p class="small" id="pmPro" style="margin:4px 0 0;color:var(--gris)"></p>'+
@@ -1758,7 +1759,8 @@ function editaPlan(gid,iso){
   Array.prototype.forEach.call($('pmT').querySelectorAll('.chip'),function(b){b.onclick=function(){tip=tip===b.getAttribute('data-t')?'':b.getAttribute('data-t');Array.prototype.forEach.call($('pmT').querySelectorAll('.chip'),function(x){x.classList.toggle('on',x.getAttribute('data-t')===tip);});avisPro();};});
   $('pmMat').oninput=avisPro;Array.prototype.forEach.call($('pmR').querySelectorAll('.chip'),function(b){b.addEventListener('click',avisPro);});avisPro();
   $('mCanc').onclick=tancaModal;
-  $('mOk').onclick=function(){var m=$('pmMat').value.trim();if(!m){alert('Indiqueu els esquís.');return;}
+  $('pmBuit').onclick=function(){$('pmMat').value='';Array.prototype.forEach.call($('pmR').querySelectorAll('.chip'),function(x){x.classList.remove('on');});avisPro();};
+  $('mOk').onclick=function(){var m=$('pmMat').value.trim();
     if(!S.plans)S.plans={};if(!S.plans[gid])S.plans[gid]={};S.plans[gid][iso]={mat:m,tipus:tip,prot:prot,pista:$('pmPis').value.trim(),det:$('pmDet').value.trim(),act:new Date().toISOString()};desa();tancaModal();renderPlan();};
   if($('mDel'))$('mDel').onclick=function(){delete S.plans[gid][iso];desa();tancaModal();renderPlan();};
 }
@@ -1989,16 +1991,16 @@ function imatgePlanning(gid,dies){
         ctx.fillStyle='#0E1A2B';ajusta(ctx,DOW_LL[d.getDay()],cw-20,46,'bold',28);ctx.fillText(DOW_LL[d.getDay()],x+cw/2,y+52);
         ctx.fillStyle='#6B7785';ajusta(ctx,diaMes(iso),cw-20,32,'normal',20);ctx.fillText(diaMes(iso),x+cw/2,y+102);
         var bx=x+Math.min(40,cw*0.12),bW=cw-2*(bx-x),bY=y+145,bH=121;
-        ctx.fillStyle=col[0];rr(ctx,bx,bY,bW,bH,12);ctx.fill();
-        ctx.fillStyle=col[1];ajusta(ctx,p.mat,bW-24,60,'bold',22);ctx.fillText(p.mat,x+cw/2,bY+bH/2);
-        liniesEx(p).forEach(function(e,j){ctx.fillStyle=e.c;fnt(ctx,22,e.b?'bold':'normal');ctx.fillText(e.t,x+cw/2,bY+bH+26+j*30);});
+        if(p.mat){ctx.fillStyle=col[0];rr(ctx,bx,bY,bW,bH,12);ctx.fill();
+        ctx.fillStyle=col[1];ajusta(ctx,p.mat,bW-24,60,'bold',22);ctx.fillText(p.mat,x+cw/2,bY+bH/2);}
+        liniesEx(p).forEach(function(e,j){ctx.fillStyle=e.c;fnt(ctx,22,e.b?'bold':'normal');ctx.fillText(e.t,x+cw/2,(p.mat?bY+bH+26:bY+20)+j*30);});
       }else{var yy=y+i*(rh+16);
         ctx.fillStyle='#F1F4F8';rr(ctx,mx,yy,W-2*mx,rh,12);ctx.fill();
         ctx.textAlign='left';ctx.fillStyle='#0E1A2B';fnt(ctx,42,'bold');ctx.fillText(DOW_LL[d.getDay()],mx+40,yy+46);
         ctx.fillStyle='#6B7785';fnt(ctx,28);ctx.fillText(diaMes(iso),mx+40,yy+92);
         liniesEx(p).forEach(function(e,j){ctx.fillStyle=e.c;fnt(ctx,22,e.b?'bold':'normal');ctx.fillText(e.t,mx+40,yy+128+j*28);});
-        var bw2=260;ctx.fillStyle=col[0];rr(ctx,W-mx-bw2-22,yy+22,bw2,rh-44,12);ctx.fill();
-        ctx.fillStyle=col[1];ctx.textAlign='center';ajusta(ctx,p.mat,bw2-24,54,'bold',22);ctx.fillText(p.mat,W-mx-22-bw2/2,yy+rh/2);
+        var bw2=260;if(p.mat){ctx.fillStyle=col[0];rr(ctx,W-mx-bw2-22,yy+22,bw2,rh-44,12);ctx.fill();
+        ctx.fillStyle=col[1];ctx.textAlign='center';ajusta(ctx,p.mat,bw2-24,54,'bold',22);ctx.fillText(p.mat,W-mx-22-bw2/2,yy+rh/2);}
       }});
     ctx.fillStyle='#005FC6';ctx.fillRect(0,H-44,W,44);ctx.fillStyle='#DDF400';ctx.fillRect(W-100,H-44,100,44);
     ctx.fillStyle='#FFFFFF';ctx.textAlign='left';fnt(ctx,18,'bold');ctx.fillText('ELIT CERDANYA · CLUB D\u2019ESQUÍ',mx,H-22);
