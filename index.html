@@ -969,7 +969,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.5</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.6</p>
   </section>
 </main>
 
@@ -3132,11 +3132,14 @@ function nvEstat(e){NV.estat=e;var el=$('nvEstat');if(!el)return;
   el.textContent=t;el.className='nvest '+e;}
 function nvLocal(uid){try{return JSON.parse(localStorage.getItem(KEY+'-local-'+uid)||'{}');}catch(e){return {};}}
 function nvDesaLocal(uid,o){try{localStorage.setItem(KEY+'-local-'+uid,JSON.stringify(o));}catch(e){}}
+// App Check (Fraud Defense / reCAPTCHA Enterprise): clau del lloc (pública). null = desactivat.
+var APPCHECK_KEY='6LdyRlYuAAAAAO0VHYp813zJHwxVMEiKboxPcCtC';
+function nvAppCheck(app){if(!APPCHECK_KEY||NV.emu||!window.FB.initializeAppCheck)return;try{window.FB.initializeAppCheck(app,{provider:new window.FB.ReCaptchaEnterpriseProvider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true});}catch(e){console.warn('App Check',e);}}
 function nvInicia(){
   nvPreparaLogin();
   nvCarregaSDK(function(){
     var F=window.FB;
-    NV.app=F.initializeApp(NUVOL_CFG);
+    NV.app=F.initializeApp(NUVOL_CFG);nvAppCheck(NV.app);
     NV.auth=F.getAuth(NV.app);
     NV.db=F.initializeFirestore(NV.app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
     if(NV.emu){F.connectAuthEmulator(NV.auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(NV.db,'127.0.0.1',8080);}
@@ -3315,7 +3318,7 @@ function nvCanviPw(obligat,fet){
       .catch(function(e){$('mOk').disabled=false;alert(/invalid-credential|wrong-password/.test(e.code||'')?'El PIN actual no és correcte.':nvError(e));});};
 }
 // crea un compte d'accés (sense tancar la sessió de qui el crea) i retorna {uid, e}
-function nvNouCompte(usr,pin){var F=window.FB,app2=F.initializeApp(NUVOL_CFG,'alta'+Date.now()),a2=F.getAuth(app2),mail=nvCorreu(usr);
+function nvNouCompte(usr,pin){var F=window.FB,app2=(function(){var x=F.initializeApp(NUVOL_CFG,'alta'+Date.now());nvAppCheck(x);return x;})(),a2=F.getAuth(app2),mail=nvCorreu(usr);
   if(NV.emu)F.connectAuthEmulator(a2,'http://127.0.0.1:9099',{disableWarnings:true});
   return F.createUserWithEmailAndPassword(a2,mail,pin).then(function(cr){var r={uid:cr.user.uid,e:mail};return F.signOut(a2).then(function(){F.deleteApp(app2);return r;});},function(e){F.deleteApp(app2).catch(function(){});throw e;});}
 // Alta i edició d'usuaris al servidor (administració i coordinació)
