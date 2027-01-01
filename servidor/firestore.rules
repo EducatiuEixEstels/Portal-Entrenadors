@@ -34,7 +34,7 @@ service cloud.firestore {
       allow update: if admin()
         || (coord() && vell().rol == 'monitor' && nou().rol == 'monitor'
             && nou().grups.toSet().difference(jo().grups.toSet()) == vell().grups.toSet().difference(jo().grups.toSet()))
-        || (signat() && request.auth.uid == uid && nou().diff(vell()).affectedKeys().hasOnly(['canviPw','nomPila','cog1','cog2','nom','act']));
+        || (signat() && request.auth.uid == uid && nou().diff(vell()).affectedKeys().hasOnly(['canviPw','nomPila','cog1','cog2','nom','act','darrera']));
       allow delete: if admin() || (coord() && vell().rol == 'monitor' && vell().grups.toSet().hasOnly(jo().grups.toSet()));
     }
     // Àlies: usuari d'entrada → compte intern (es pot consultar abans d'entrar, però no llistar)

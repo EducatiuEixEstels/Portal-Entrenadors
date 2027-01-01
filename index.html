@@ -741,6 +741,7 @@ table.regles td:nth-child(3){white-space:nowrap}
   #v-form>:nth-child(1){grid-column:1/-1}
   #fDiesC,#fRespC{margin-bottom:0}
 }
+.ucon{color:#2E8B57;font-size:12px}.ucon.mai{color:#B45A00}
 </style>
 </head>
 <body>
@@ -969,7 +970,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.6</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.7</p>
   </section>
 </main>
 
@@ -2557,7 +2558,7 @@ function renderAjustos(){
   var GVid=GV().map(function(g){return g.id;});
   $('aUsuaris').innerHTML=S.usuaris.filter(function(u){return esAdmin()||(u.rol==='monitor'&&(!(u.grups||[]).length||u.grups.some(function(x){return GVid.indexOf(x)>=0;})));}).map(function(u){
     var gs=u.rol==='admin'?'Tots els grups':(u.grups.map(function(id){var g=grup(id);return g?g.nom:null;}).filter(Boolean).join(', ')||'Sense grups assignats');
-    return '<div class="list-item" data-id="'+esc(u.id)+'"><div class="grow"><b>'+esc(u.nom)+'</b><br><small>Usuari: <b>'+esc(u.usuari||'')+'</b> · '+esc(gs)+'</small>'+(u.actiu===false?' <span class="tag baixa">Desactivat</span>':'')+'</div><span class="rol'+(u.rol==='admin'?' admin':u.rol==='coord'?' coord':'')+'">'+nomRol(u.rol)+'</span><span style="color:#B0BAC8">›</span></div>';}).join('');
+    return '<div class="list-item" data-id="'+esc(u.id)+'"><div class="grow"><b>'+esc(u.nom)+'</b><br><small>Usuari: <b>'+esc(u.usuari||'')+'</b> · '+esc(gs)+'</small>'+(NV.on?'<br><small class="ucon'+(u.darrera?'':' mai')+'">'+esc(textConnexio(u.darrera))+'</small>':'')+(u.actiu===false?' <span class="tag baixa">Desactivat</span>':'')+'</div><span class="rol'+(u.rol==='admin'?' admin':u.rol==='coord'?' coord':'')+'">'+nomRol(u.rol)+'</span><span style="color:#B0BAC8">›</span></div>';}).join('');
   Array.prototype.forEach.call($('aUsuaris').querySelectorAll('.list-item'),function(r){r.onclick=function(){fitxaUsuari(r.getAttribute('data-id'));};});
   if(S.grups.length)pintaBlocs('aGrups',S.grups,function(g){var n=espGrup(g.id,false).length;
     return '<div class="list-item" data-id="'+esc(g.id)+'"><div class="grow"><b>'+esc(g.nom)+'</b><br><small>'+esc(g.sec||'Altres')+' · '+n+' esportistes actius'+(calGrup(g.id)?'':' · sense calendari')+'</small></div><span style="color:#B0BAC8">›</span></div>';},
@@ -3173,7 +3174,15 @@ function nvEntraUsuari(user){
     });
   }).catch(function(e){alert(nvError(e));F.signOut(NV.auth);});
 }
-function nvEntraFinal(){var me=usuari(NV.uid);if(!me)return;if(me.bio&&!NV.desbloq){surt();return;}NV.desbloq=true;$('login').classList.add('hidden');entra(me);}
+// v9.7: última connexió (cada usuari la desa a la seva fitxa en entrar o tornar a l'app, com a molt cada 10 minuts)
+function nvMarcaConnexio(){if(!NV.on||!NV.uid||!navigator.onLine)return;var k=KEY+'-con-'+NV.uid,t=+localStorage.getItem(k)||0;if(Date.now()-t<6e5)return;try{localStorage.setItem(k,String(Date.now()));}catch(e){}
+  window.FB.updateDoc(window.FB.doc(NV.db,'usuaris',NV.uid),{darrera:new Date().toISOString()}).catch(function(){try{localStorage.removeItem(k);}catch(e){}});}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&USR)nvMarcaConnexio();});
+function textConnexio(iso){if(!iso)return 'Sense connexions registrades';var d=new Date(iso),ara=new Date(),min=Math.round((ara-d)/6e4);if(isNaN(min))return '';
+  var hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),dd=Math.round((new Date(ara.getFullYear(),ara.getMonth(),ara.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  if(min<15)return 'Última connexió: ara mateix';if(dd===0)return 'Última connexió: avui a les '+hm;if(dd===1)return 'Última connexió: ahir a les '+hm;
+  return 'Última connexió: '+d.getDate()+'/'+(d.getMonth()+1)+' a les '+hm+' (fa '+dd+' dies)';}
+function nvEntraFinal(){var me=usuari(NV.uid);if(!me)return;setTimeout(nvMarcaConnexio,1500);if(me.bio&&!NV.desbloq){surt();return;}NV.desbloq=true;$('login').classList.add('hidden');entra(me);}
 function nvEscolta(me,llest){
   var F=window.FB,db=NV.db,adm=me.rol==='admin',fet=false;
   function avisa(){if(!fet&&NV.parts.config){fet=true;NV.llest=true;llest();if(adm)setTimeout(function(){try{nvPuja();}catch(e){}},2500);}else if(fet)nvRedibuixa();}
@@ -3304,7 +3313,7 @@ function nvPrimerAcces(){
         .catch(function(e){NV.primer=false;cr.user.delete().catch(function(){});alert(/permission/.test(e.code||'')?'El servidor ja està configurat. Entreu amb el vostre usuari o demaneu-ne un a l\'administració.':nvError(e));$('mOk').disabled=false;});
     }).catch(function(e){NV.primer=false;$('mOk').disabled=false;alert(nvError(e));});};
 }
-function nvUsuari(uid,d){var l=nvLocal(uid);var u={id:uid,nom:d.nom||'',nomPila:d.nomPila||'',cog1:d.cog1||'',cog2:d.cog2||'',usuari:d.usuari||'',rol:d.rol||'monitor',grups:d.grups||[],actiu:d.actiu!==false,canviPw:!!d.canviPw};if(l.foto)u.foto=l.foto;if(l.bio)u.bio=l.bio;if(l.bioNo)u.bioNo=true;return u;}
+function nvUsuari(uid,d){var l=nvLocal(uid);var u={id:uid,nom:d.nom||'',nomPila:d.nomPila||'',cog1:d.cog1||'',cog2:d.cog2||'',usuari:d.usuari||'',rol:d.rol||'monitor',grups:d.grups||[],actiu:d.actiu!==false,canviPw:!!d.canviPw,darrera:d.darrera||''};if(l.foto)u.foto=l.foto;if(l.bio)u.bio=l.bio;if(l.bioNo)u.bioNo=true;return u;}
 function nvCanviPw(obligat,fet){
   obreModal('<h2>'+(obligat?'Creeu el vostre PIN':'Canviar el PIN')+'</h2>'+(obligat?'<p class="small" style="line-height:1.45">Heu entrat amb un PIN provisional. Ara cal que en creeu un de propi que només sabreu vosaltres.</p>':'<label class="f">PIN actual</label><input type="password" id="cw0" inputmode="numeric" autocomplete="current-password">')+
     '<label class="f">PIN nou (6 xifres)</label><input type="password" id="cw1" inputmode="numeric" autocomplete="new-password"><label class="f">Repetiu-lo</label><input type="password" id="cw2" inputmode="numeric" autocomplete="new-password">'+
