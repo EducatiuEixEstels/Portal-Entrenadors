@@ -970,7 +970,7 @@ table.regles td:nth-child(3){white-space:nowrap}
       <div class="btns nomesAdmin"><button class="btn perill" id="aReset">Esborrar totes les dades</button></div>
     </div>
     </div>
-    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.7</p>
+    <p class="small" style="text-align:center">Portal d'entrenadors ELIT Cerdanya · v9.8</p>
   </section>
 </main>
 
@@ -1380,8 +1380,13 @@ function renderLlistaNivell(){var x=NIV_LL.filter(function(y){return y[0]===U.ni
   gs.forEach(function(g){var es=espGrup(g.id,false),ss=sessioDe(g.id,false);tot+=es.length;
     h+='<div class="nivcap"><b>'+esc(g.nom)+'</b><small>'+es.length+' infants</small></div>';
     if(!es.length)h+='<div class="small" style="padding:6px 4px 10px">Sense infants.</div>';
-    es.forEach(function(e){var on=ss&&esPresent(ss,e.id);if(on)pres++;
-      h+='<div class="ath'+(on?' on':'')+'" data-id="'+esc(e.id)+'" data-g="'+esc(g.id)+'" role="button" aria-pressed="'+(on?'true':'false')+'"><div class="av">'+esc(inicials(e))+'</div><div class="nm"><b>'+esc(e.nom)+'</b><small>'+esc(e.cognoms||'')+'</small></div><div class="tick">'+ICO_OK+'</div></div>';});});
+    var GS=g.sup&&grup(g.sup)?grup(g.sup):null,GI=grupInferior(g.id);
+    es.forEach(function(e){var on=ss&&esPresent(ss,e.id);if(on)pres++;var pj=e.puja&&e.puja.de===g.id?e.puja:null,pjg=pj?grup(pj.a):null;
+      h+='<div class="ath'+(on?' on':'')+'" data-id="'+esc(e.id)+'" data-g="'+esc(g.id)+'" role="button" aria-pressed="'+(on?'true':'false')+'"><div class="av">'+esc(inicials(e))+'</div><div class="nm"><b>'+esc(e.nom)+'</b><small>'+esc(e.cognoms||'')+'</small>'+
+        (pj?'<span class="pjx'+(pj.dir==='b'?' bx':'')+'">'+(pj.dir==='b'?'↓ Baixa a ':'↑ Puja a ')+esc(pjg?pjg.nom:'un altre grup')+' des del '+esc(dataCurta(pj.des))+'</span>':'')+'</div>'+
+        (GI?'<button class="pujbtn baibtn'+(pj&&pj.dir==='b'?' on':'')+'" aria-label="Baixar al grup inferior">'+ICO_BAI+'</button>':'')+
+        (GS?'<button class="pujbtn pujup'+(pj&&pj.dir!=='b'?' on':'')+'" aria-label="Pujar al grup superior">'+ICO_PUJ+'</button>':'')+
+        '<div class="tick">'+ICO_OK+'</div></div>';});});
   list.innerHTML=h||'<div class="empty">No hi ha grups en aquest nivell.</div>';
   var comp=function(){var p=list.querySelectorAll('.ath.on').length,t=list.querySelectorAll('.ath').length,pc=t?Math.round(p*100/t):0;
     $('lCounter').innerHTML='<div class="progt"><b>'+esc(x[1])+' · '+p+' de '+t+' presents</b><span>Tots els grups del nivell</span></div><div class="prog"><i style="width:'+pc+'%"></i></div>';};
@@ -1389,7 +1394,11 @@ function renderLlistaNivell(){var x=NIV_LL.filter(function(y){return y[0]===U.ni
   Array.prototype.forEach.call(list.querySelectorAll('.ath'),function(row){var id=row.getAttribute('data-id'),gid=row.getAttribute('data-g');
     row.onclick=function(){var ss=sessioDe(gid,true);if(esPresent(ss,id))delete ss.marques[id];else ss.marques[id]='P';
       var o={};(ss.llista||[]).forEach(function(z){o[z]=1;});Array.prototype.forEach.call(list.querySelectorAll('.ath[data-g="'+gid+'"]'),function(r){o[r.getAttribute('data-id')]=1;});ss.llista=Object.keys(o);ss.actualitzat=new Date().toISOString();
-      if(desa())marcaDesat();var on=esPresent(ss,id);row.classList.toggle('on',on);row.setAttribute('aria-pressed',on?'true':'false');comp();};});
+      if(desa())marcaDesat();var on=esPresent(ss,id);row.classList.toggle('on',on);row.setAttribute('aria-pressed',on?'true':'false');comp();};
+    // fletxes: es treballa des del subgrup de l'infant (pujaNivell/baixaNivell fan servir U.grup)
+    var g=grup(gid),GS=g&&g.sup&&grup(g.sup)?grup(g.sup):null,GI=grupInferior(gid);
+    var pb=row.querySelector('.pujup');if(pb)pb.onclick=function(ev){ev.stopPropagation();U.grup=gid;pujaNivell(id,GS);};
+    var bb=row.querySelector('.baibtn');if(bb)bb.onclick=function(ev){ev.stopPropagation();U.grup=gid;baixaNivell(id,GI);};});
   $('lSaved').textContent='';$('lDel').classList.add('hidden');
 }
 function renderLlista(){
@@ -2491,6 +2500,41 @@ $('lgBio').onclick=function(){var us=usuarisBio();if(!us.length)return;
 function inicialsU(u){var p=(u.nom||'?').split(' ').filter(Boolean);return ((p[0]||'?')[0]+((p[1]||'')[0]||'')).toUpperCase();}
 function fotoHTML(u){return u&&u.foto?'<img src="'+u.foto+'" alt="">':'<i>'+esc(inicialsU(u||{}))+'</i>';}
 function reduFoto(file,fet){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas'),m=320;c.width=c.height=m;var x=c.getContext('2d'),k=Math.min(im.width,im.height);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,m,m);fet(c.toDataURL('image/jpeg',.82));};im.onerror=function(){alert('No s\'ha pogut llegir la imatge.');};im.src=fr.result;};fr.readAsDataURL(file);}
+// ---------- NOTIFICACIONS AL MÒBIL (v9.1) ----------
+// El mòbil es registra a Firebase Cloud Messaging i desa el seu testimoni a push/{token} (uid). El servidor envia
+// els recordatoris (fitxar 8.55 h, desfitxar 14.00 h, avisos). Al iPhone cal tenir el portal a la pantalla d'inici.
+var PUSH_VAPID='';
+function pushIOSNav(){return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!esInstallada();}
+function pushSuportat(){return !!(NV.on&&window.Notification&&('serviceWorker' in navigator)&&('PushManager' in window));}
+function pushEstat(){if(!NV.on)return 'local';if(pushIOSNav())return 'ios';if(!pushSuportat())return 'no';if(!PUSH_VAPID)return 'aviat';
+  if(Notification.permission==='denied')return 'bloq';var l=nvLocal(NV.uid);return Notification.permission==='granted'&&l.push?'on':'off';}
+function pushRegistra(){var F=window.FB;
+  return F.msgSuportat().then(function(ok){if(!ok)throw new Error('no');return navigator.serviceWorker.ready;})
+    .then(function(reg){return F.getToken(F.getMessaging(NV.app),{vapidKey:PUSH_VAPID,serviceWorkerRegistration:reg});})
+    .then(function(tok){if(!tok)throw new Error('sense testimoni');var l=nvLocal(NV.uid);
+      var vell=l.push&&l.push!==tok?l.push:null;l.push=tok;nvDesaLocal(NV.uid,l);
+      var w=[F.setDoc(F.doc(NV.db,'push',tok),{uid:NV.uid,act:new Date().toISOString(),disp:(navigator.userAgent||'').slice(0,140)})];
+      if(vell)w.push(F.deleteDoc(F.doc(NV.db,'push',vell)).catch(function(){}));return Promise.all(w);});
+}
+function pushActiva(cb){if(!PUSH_VAPID)return;
+  Notification.requestPermission().then(function(p){if(p!=='granted'){toast('Sense permís, no es poden enviar notificacions');if(cb)cb();return;}
+    return pushRegistra().then(function(){toast('Notificacions activades');if(cb)cb();});})
+  .catch(function(e){alert('No s\'han pogut activar les notificacions: '+(e&&e.message||e));if(cb)cb();});}
+function pushDesactiva(cb){var F=window.FB,l=nvLocal(NV.uid),tok=l.push;delete l.push;nvDesaLocal(NV.uid,l);
+  Promise.all([tok?F.deleteDoc(F.doc(NV.db,'push',tok)).catch(function(){}):0,F.deleteToken(F.getMessaging(NV.app)).catch(function(){})]).then(function(){toast('Notificacions desactivades');if(cb)cb();});}
+// en entrar, si ja hi ha permís, renova el testimoni (pot canviar)
+function pushRenova(){try{if(pushEstat()==='on')pushRegistra().catch(function(){});}catch(e){}}
+function pintaPush(){if(!$('pfPushC'))return;var e=pushEstat(),T=$('pfPushT'),B=$('pfPush');B.classList.add('hidden');
+  var txt={ios:'Per rebre notificacions al iPhone, primer afegiu el portal a la pantalla d\'inici (Compartir → Afegeix a la pantalla d\'inici) i obriu-lo des d\'allà.',
+    no:'Aquest navegador no permet notificacions. Proveu-ho amb Safari (iPhone, des de la pantalla d\'inici) o Chrome.',
+    aviat:'Les notificacions s\'activaran properament.',
+    bloq:'Les notificacions estan bloquejades per a aquest portal. Activeu-les a la configuració del mòbil o del navegador.',
+    on:'Activades en aquest dispositiu. Rebreu els recordatoris de fitxar (8.55 h) i desfitxar (14.00 h) els dies amb activitat, i els avisos de passar llista.',
+    off:'Rebeu els recordatoris de fitxar i desfitxar i els avisos de passar llista, encara que el portal estigui tancat.'}[e]||'';
+  T.textContent=txt;
+  if(e==='off'||e==='on'){B.classList.remove('hidden');B.textContent=e==='on'?'Desactivar les notificacions':'Activar les notificacions';B.className='btn'+(e==='on'?' sec':'');
+    B.onclick=function(){B.disabled=true;(e==='on'?pushDesactiva:pushActiva)(function(){B.disabled=false;pintaPush();});};}
+}
 function renderPerfil(){
   var u=USR;if(!u)return;
   var gs=esAdmin()?'Tots els grups':((u.grups||[]).map(function(id){var g=S.grups.filter(function(x){return x.id===id;})[0];return g?g.nom:'';}).filter(Boolean).join(', ')||'Sense grup assignat');
@@ -2505,6 +2549,7 @@ function renderPerfil(){
     (NV.on?'<div class="card"><h2>Canviar el PIN</h2><p class="small">És el mateix PIN per a qualsevol mòbil o ordinador.</p><button class="btn" id="pfPw">Canviar el PIN</button></div>':'<div class="card"><h2>Canviar el PIN</h2><label class="f">PIN actual</label><input type="password" id="pfP0" inputmode="numeric" autocomplete="current-password">'+
     '<label class="f">PIN nou (mínim 4 xifres)</label><input type="password" id="pfP1" inputmode="numeric" autocomplete="new-password"><label class="f">Repetiu el PIN nou</label><input type="password" id="pfP2" inputmode="numeric" autocomplete="new-password">'+
     '<p class="small">No es poden fer servir combinacions fàcils com 0000 o 1234.</p><button class="btn" id="pfPin">Canviar el PIN</button></div>')+
+    (NV.on&&PUSH_VAPID?'<div class="card" id="pfPushC"><h2>Notificacions</h2><p class="small" id="pfPushT"></p><button class="btn hidden" id="pfPush"></button></div>':'')+
     '<div class="card hidden" id="pfBioC"><h2>Entrar amb '+nomBio()+'</h2><p class="small" id="pfBioT"></p><button class="btn" id="pfBio"></button></div>'+
     '<div class="card"><p class="small" style="margin-top:0">'+(NV.on?'La foto es desa només en aquest mòbil.':'La foto i les dades es desen només en aquest mòbil. No es comparteixen amb ningú ni viatgen a les còpies.')+'</p><button class="btn sec" id="pfSurt">Canviar d\'usuari</button></div>';
   $('pfOut').innerHTML=h;
@@ -2529,6 +2574,7 @@ function renderPerfil(){
     u.pin=hashPin(a);u.pinProvisional=false;desa();['pfP0','pfP1','pfP2'].forEach(function(x){$(x).value='';});toast('PIN canviat');
   };
   $('pfSurt').onclick=surt;
+  pintaPush();
   bioPossible(function(ok){if(!ok||!$('pfBioC'))return;$('pfBioC').classList.remove('hidden');
     $('pfBioT').textContent=u.bio?'Activat en aquest mòbil. Podeu entrar sense escriure el PIN.':'Entreu en aquest mòbil només mirant-lo o amb l\'empremta. El PIN continua servint.';
     $('pfBio').textContent=u.bio?'Desactivar '+nomBio():'Activar '+nomBio();$('pfBio').className='btn'+(u.bio?' sec':'');
@@ -3182,7 +3228,7 @@ function textConnexio(iso){if(!iso)return 'Sense connexions registrades';var d=n
   var hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),dd=Math.round((new Date(ara.getFullYear(),ara.getMonth(),ara.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
   if(min<15)return 'Última connexió: ara mateix';if(dd===0)return 'Última connexió: avui a les '+hm;if(dd===1)return 'Última connexió: ahir a les '+hm;
   return 'Última connexió: '+d.getDate()+'/'+(d.getMonth()+1)+' a les '+hm+' (fa '+dd+' dies)';}
-function nvEntraFinal(){var me=usuari(NV.uid);if(!me)return;setTimeout(nvMarcaConnexio,1500);if(me.bio&&!NV.desbloq){surt();return;}NV.desbloq=true;$('login').classList.add('hidden');entra(me);}
+function nvEntraFinal(){var me=usuari(NV.uid);if(!me)return;setTimeout(nvMarcaConnexio,1500);if(me.bio&&!NV.desbloq){surt();return;}NV.desbloq=true;$('login').classList.add('hidden');entra(me);setTimeout(pushRenova,3000);}
 function nvEscolta(me,llest){
   var F=window.FB,db=NV.db,adm=me.rol==='admin',fet=false;
   function avisa(){if(!fet&&NV.parts.config){fet=true;NV.llest=true;llest();if(adm)setTimeout(function(){try{nvPuja();}catch(e){}},2500);}else if(fet)nvRedibuixa();}
